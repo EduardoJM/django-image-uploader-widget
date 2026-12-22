@@ -440,3 +440,22 @@ html[data-theme="dark"] {
     border-radius: unset;
   }
 }
+
+/* Delete, preview and close controls are buttons (keyboard access): drop the
+   native button styles, the rules above set the look. */
+.iuw-delete-icon,
+.iuw-preview-icon,
+.iuw-modal-close {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.iuw-delete-icon:focus-visible,
+.iuw-preview-icon:focus-visible {
+  opacity: 1;
+}

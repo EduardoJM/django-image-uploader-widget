@@ -13,7 +13,7 @@ msgstr ""
 #: image_uploader_widget/postgres/forms.py:13
 #, python-format
 msgid "Item %(name)s in the array did not validate:"
-msgstr "Элемент %(nth)s в массиве не прошёл проверку:"
+msgstr "Элемент %(name)s в массиве не прошёл проверку:"
 
 #: image_uploader_widget/templates/admin/edit_inline/image_uploader.html:48
 #: image_uploader_widget/templates/postgres/widgets/image_array.html:102
@@ -37,3 +37,11 @@ msgstr "Перетащите изображение сюда..."
 #: image_uploader_widget/templates/admin/widgets/image_uploader_widget.html:30
 msgid "Drop your image here or click to select one..."
 msgstr "Перетащите изображение сюда или выберите..."
+
+#: image_uploader_widget/templates/image_uploader_widget/parts/preview.html
+msgid "Remove image"
+msgstr "Удалить изображение"
+
+#: image_uploader_widget/templates/image_uploader_widget/parts/preview.html
+msgid "Preview image"
+msgstr "Просмотреть изображение"
