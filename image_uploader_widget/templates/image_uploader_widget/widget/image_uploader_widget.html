@@ -17,6 +17,9 @@
       {% endif %}
     </span>
   </div>
+  <div class="iuw-drop-error" role="alert" hidden>
+    {% if custom.drop_error_text %}{{ custom.drop_error_text }}{% else %}{% translate 'Unsupported file type.' %}{% endif %}
+  </div>
     <div class="iuw-empty">
       {% if custom.empty_icon %}
         {{ custom.empty_icon|safe }}

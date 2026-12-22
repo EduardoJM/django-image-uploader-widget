@@ -149,15 +149,27 @@
     return row;
   }
 
-  function handleAddNewImage(root, tempFileInput, inputFile = null) {
-    const files = inputFile ? [inputFile] : (tempFileInput.files || []);
+  // Shows the "unsupported file type" message for a few seconds.
+  function showDropError(root) {
+    const message = root.querySelector('.iuw-drop-error');
+    if (!message) { return; }
+    message.hidden = false;
+    clearTimeout(root.dropErrorTimer);
+    root.dropErrorTimer = setTimeout(function() { message.hidden = true; }, 3000);
+  }
+
+  function handleAddNewImage(root, tempFileInput, inputFiles = null) {
+    const files = inputFiles || tempFileInput.files || [];
     if (!files.length) {
       return;
     }
-    for (const file of files) {
-      if (!file.type.startsWith('image/')) {
-        continue;
-      }
+    const images = Array.from(files).filter(function(file) {
+      return file.type.startsWith('image/');
+    });
+    if (!images.length) {
+      showDropError(root);
+    }
+    for (const file of images) {
       if (!root.querySelector('.iuw-add-image-btn').classList.contains('visible-by-number')) {
         break;
       };
@@ -302,12 +314,7 @@
     evt.preventDefault();
     resetDropZone(root);
 
-    if (!evt.dataTransfer.files.length) {
-      return;
-    }
-    for (const file of evt.dataTransfer.files) {
-      handleAddNewImage(root, null, file);
-    }
+    handleAddNewImage(root, null, evt.dataTransfer.files);
   });
 
   function handleFinishOrdering (previewsContainer) {

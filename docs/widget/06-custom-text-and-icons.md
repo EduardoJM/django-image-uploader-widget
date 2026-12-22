@@ -15,12 +15,13 @@ class TestCustomForm(forms.ModelForm):
                 drop_text="Custom Drop Text",
                 empty_icon="<svg ...></svg>",
                 empty_text="Custom Empty Marker Text",
+                drop_error_text="Custom Unsupported File Text",
             ),
         }
         fields = '__all__'
 ```
 
-In this example, we set all four properties (`drop_icon`, `drop_text`, `empty_icon` and `empty_text`) for the widget. In the icons is possible to use the `django.shortcuts.render` ([REF](https://docs.djangoproject.com/en/4.1/topics/http/shortcuts/#render)) to renderize the icon from an HTML template.
+In this example, we set all five properties (`drop_icon`, `drop_text`, `empty_icon`, `empty_text` and `drop_error_text`) for the widget. `drop_error_text` is shown for a few seconds when the dropped files are not accepted by the widget (default: "Unsupported file type."). In the icons is possible to use the `django.shortcuts.render` ([REF](https://docs.djangoproject.com/en/4.1/topics/http/shortcuts/#render)) to renderize the icon from an HTML template.
 
 Another way for customize it is create an new widget class based on that and use it for your forms:
 

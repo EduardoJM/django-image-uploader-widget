@@ -44,3 +44,7 @@ msgstr "Remover imagem"
 #: image_uploader_widget/templates/image_uploader_widget/parts/preview.html
 msgid "Preview image"
 msgstr "Visualizar imagem"
+
+#: image_uploader_widget/templates/image_uploader_widget/widget/image_uploader_widget.html
+msgid "Unsupported file type."
+msgstr "Tipo de arquivo não suportado."

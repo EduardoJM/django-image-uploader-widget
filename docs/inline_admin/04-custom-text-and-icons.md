@@ -8,6 +8,7 @@ class CustomInlineEditor(ImageUploaderInline):
     add_image_text = "add_image_text"
     drop_text = "drop_text"
     empty_text = "empty_text"
+    drop_error_text = "drop_error_text"
 
     def get_empty_icon(self):
         return render(...)
@@ -22,3 +23,5 @@ class CustomInlineEditor(ImageUploaderInline):
 class CustomInlineAdmin(admin.ModelAdmin):
     inlines = [CustomInlineEditor]
 ```
+
+`drop_error_text` is shown for a few seconds when none of the dropped or selected files is an image (default: "Unsupported file type."). It can also be returned by `get_drop_error_text()`.
