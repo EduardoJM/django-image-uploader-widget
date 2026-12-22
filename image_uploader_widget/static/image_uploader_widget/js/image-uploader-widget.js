@@ -97,6 +97,30 @@
     root.classList.add('empty');
   }
 
+  // Restores the preview to the value rendered by the server.
+  function resetWidget(root) {
+    const initialUrl = root.dataset.raw;
+    const previewImage = root.querySelector('.iuw-image-preview img');
+    if (previewImage && previewImage.src.startsWith('blob:')) {
+      URL.revokeObjectURL(previewImage.src);
+    }
+    if (!initialUrl) {
+      if (previewImage) { previewImage.remove(); }
+      root.classList.add('empty');
+      return;
+    }
+    previewImage.src = initialUrl;
+    const checkbox = root.querySelector('input[type="checkbox"]');
+    root.classList.toggle('empty', !!(checkbox && checkbox.checked));
+  }
+
+  document.addEventListener('reset', function(evt) {
+    const roots = evt.target.querySelectorAll('.iuw-root');
+    if (!roots.length) { return; }
+    // The reset event fires before the browser resets the inputs.
+    setTimeout(function() { roots.forEach(resetWidget); });
+  });
+
   document.addEventListener('click', function(evt) {
     const { target } = evt;
     const emptyMarker = target.closest('.iuw-empty');
