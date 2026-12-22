@@ -18,8 +18,10 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 document.addEventListener('htmx:afterSwap', function(ev) {
   initialize(ev.target);
-})
+});
 ```
+
+If the widget is added to the page by other means, initialize it with `window.IUWInline.initialize(element)`.
 
 ## Usage example
 
