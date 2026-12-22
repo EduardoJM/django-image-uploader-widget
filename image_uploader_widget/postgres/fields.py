@@ -86,6 +86,12 @@ class ImageListField(ArrayField):
     def save_form_data(self, instance, data):
         if not data:
             data = []
+        # Paths come from a client-side hidden input: only keep the ones
+        # already stored on the instance, so users cannot reference
+        # arbitrary files from the storage.
+        current = getattr(instance, self.attname) or []
+        allowed = {getattr(item, "name", item) for item in current}
+        data = [item for item in data if not isinstance(item, str) or item in allowed]
         return super().save_form_data(instance, data)
 
     def formfield(self, **kwargs):
