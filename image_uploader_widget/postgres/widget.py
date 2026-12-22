@@ -90,7 +90,7 @@ class ImageUploaderArrayWidget(SplitArrayWidget):
         value = [url for url, _ in pairs]
         self.size = len(value)
 
-        context = super(ImageUploaderArrayWidget, self).get_context(name, value, attrs)
+        context = super().get_context(name, value, attrs)
         if not context:
             context = {}
 

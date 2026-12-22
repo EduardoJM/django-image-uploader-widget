@@ -10,8 +10,8 @@ class CustomInlineEditor(ImageUploaderInline):
     empty_text = "empty_text"
     drop_error_text = "drop_error_text"
 
-    def get_empty_icon(self):
-        return render(...)
+    def get_empty_icon(self, request):
+        return render(request, ...)
 
     def get_add_icon(self):
         return render(...)
@@ -25,3 +25,5 @@ class CustomInlineAdmin(admin.ModelAdmin):
 ```
 
 `drop_error_text` is shown for a few seconds when none of the dropped or selected files is an image (default: "Unsupported file type."). It can also be returned by `get_drop_error_text()`.
+
+Every `get_*` hook receives the current `request`, so texts and icons can change per user or language. Hooks defined without the `request` argument keep working.

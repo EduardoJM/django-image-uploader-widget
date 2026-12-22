@@ -24,7 +24,7 @@ class ImageUploaderWidget(widgets.ClearableFileInput):
         self.empty_icon = empty_icon
         self.drop_icon = drop_icon
         self.drop_error_text = drop_error_text
-        super(ImageUploaderWidget, self).__init__(attrs)
+        super().__init__(attrs)
 
     def get_drop_text(self):
         return self.drop_text
@@ -42,7 +42,7 @@ class ImageUploaderWidget(widgets.ClearableFileInput):
         return self.drop_error_text
 
     def get_context(self, name, value, attrs=None):
-        context = super(ImageUploaderWidget, self).get_context(name, value, attrs)
+        context = super().get_context(name, value, attrs)
         if not context:
             context = {}
 
