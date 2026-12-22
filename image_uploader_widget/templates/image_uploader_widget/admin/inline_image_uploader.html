@@ -17,7 +17,7 @@
     <label>{{ inline_admin_formset.opts.verbose_name_plural|capfirst }}:</label>
   {% endif %}
 
-  <div class="iuw-inline-root" data-image-click="{{ inline_admin_formset.formset.image_click_action }}">
+  <div class="iuw-inline-root{% if inline_admin_formset.formset.layout == 'grid' %} iuw-grid{% endif %}" data-image-click="{{ inline_admin_formset.formset.image_click_action }}">
     {{ inline_admin_formset.formset.management_form }}
     {{ inline_admin_formset.formset.non_form_errors }}
 
