@@ -90,12 +90,15 @@ class ImageUploaderArrayWidget(SplitArrayWidget):
         }
 
     def value_from_datadict(self, data, files, name):
-        total_forms = int(data.get("images-TOTAL_FORMS"))
+        try:
+            total_forms = int(data.get(f"{name}-TOTAL_FORMS") or 0)
+        except ValueError:
+            total_forms = 0
         result = []
         for i in range(0, total_forms):
-            image_file = files.get(f"images-{i}-image")
-            image_raw = data.get(f"images-{i}-RAW")
-            image_delete = data.get(f"images-{i}-DELETE")
+            image_file = files.get(f"{name}-{i}-image")
+            image_raw = data.get(f"{name}-{i}-RAW")
+            image_delete = data.get(f"{name}-{i}-DELETE")
             if image_delete:
                 continue
 
