@@ -1,5 +1,5 @@
 [project]
-requires-python = ">= 3.8"
+requires-python = ">= 3.10"
 name = 'django-image-uploader-widget'
 version = '1.1.1'
 description = 'Simple Image Uploader Widget for Django-Admin'
@@ -13,16 +13,18 @@ classifiers = [
   'Development Status :: 5 - Production/Stable',
   'Environment :: Web Environment',
   'Framework :: Django',
+  'Framework :: Django :: 4.2',
+  'Framework :: Django :: 5.1',
+  'Framework :: Django :: 5.2',
   'Intended Audience :: Developers',
   'License :: OSI Approved :: MIT License',
   'Operating System :: OS Independent',
   'Programming Language :: Python',
   'Programming Language :: Python :: 3',
-  'Programming Language :: Python :: 3.8',
-  'Programming Language :: Python :: 3.9',
   'Programming Language :: Python :: 3.10',
   'Programming Language :: Python :: 3.11',
   'Programming Language :: Python :: 3.12',
+  'Programming Language :: Python :: 3.13',
 ]
 
 [project.optional-dependencies]
@@ -53,7 +55,9 @@ profile = 'black'
 [tool.setuptools]
 include-package-data = true
 zip-safe = false
-packages = ["image_uploader_widget"]
+
+[tool.setuptools.packages.find]
+include = ["image_uploader_widget*"]
 
 [tool.poe.tasks.test_pg]
 cmd = "python manage.py test"
