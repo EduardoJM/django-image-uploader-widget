@@ -14,12 +14,12 @@ class ImageListFormField(forms.Field):
         "max_images": _("Ensure this field has no more than %(max)s images."),
     }
 
-    def __init__(self, max_images=1000, **kwargs):
+    def __init__(self, max_images=1000, storage=None, **kwargs):
         kwargs.pop("base_field")
         self.max_length = kwargs.pop("max_length", None) or 150
         self.max_images = max_images
         self.base_field = forms.ImageField(max_length=self.max_length)
-        widget = ImageUploaderArrayWidget(max_images=max_images)
+        widget = ImageUploaderArrayWidget(max_images=max_images, storage=storage)
         kwargs.setdefault("widget", widget)
         super().__init__(**kwargs)
 
