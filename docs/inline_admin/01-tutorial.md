@@ -68,7 +68,7 @@ pip install django-image-uploader-widget
 
 !!! warning "Version Information"
 
-    On the `1.0.0` release of this package we droped the support for `Django 3.2`, `Django 4.0` and `Django 4.1`. We, currently, maintain the support for `Django 5.2` (LTS) and `Django 6.0`. `Django 4.2` and `Django 5.1` are supported up to the `1.1.1` release. Then, if you are using `Django 3.2`, `4.0` or `4.1`, installs `0.7.1` version:
+    On the `1.0.0` release of this package we droped the support for `Django 3.2`, `Django 4.0` and `Django 4.1`. We, currently, maintain the support for `Django 5.2` (LTS), `Django 6.0` and `Django 6.1`. `Django 4.2` and `Django 5.1` are supported up to the `1.1.1` release. Then, if you are using `Django 3.2`, `4.0` or `4.1`, installs `0.7.1` version:
 
     ```bash
     pip install django-image-uploader-widget==0.7.1
