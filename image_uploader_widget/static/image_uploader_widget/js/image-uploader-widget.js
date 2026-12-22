@@ -28,6 +28,10 @@
       previewRoot.appendChild(img);
       return;
     }
+    // Release the replaced preview's object URL.
+    if (previewImage.src.startsWith('blob:')) {
+      URL.revokeObjectURL(previewImage.src);
+    }
     previewImage.src = url;
   }
 

@@ -1,353 +1,376 @@
-function updateEmptyState(root) {
-  const items = root.querySelectorAll('.inline-related:not(.empty-form):not(.deleted)');
-  root.classList.toggle('empty', items.length == 0);
-}
-
-function updateElementIndex(element, prefix, index) {
-  const findRegex = new RegExp('(' + prefix + '-(\\d+|__prefix__))');
-  const replacement = prefix + '-' + index;
-  // replace at [for]
-  const forAttr = element.getAttribute('for');
-  if (forAttr) {
-    element.setAttribute('for', forAttr.replace(findRegex, replacement));
+// Wrapped in an IIFE so helpers with generic names (initialize, getPrefix,
+// ...) do not leak to the global scope and clash with other admin scripts.
+(function() {
+  function updateEmptyState(root) {
+    const items = root.querySelectorAll('.inline-related:not(.empty-form):not(.deleted)');
+    root.classList.toggle('empty', items.length == 0);
   }
-  // replace at [id]
-  const idAttr = element.getAttribute('id');
-  if (idAttr) {
-    element.setAttribute('id', idAttr.replace(findRegex, replacement));
-  }
-  // replace at [name]
-  const nameAttr = element.getAttribute('name');
-  if (nameAttr) {
-    element.setAttribute('name', nameAttr.replace(findRegex, replacement));
-  }
-}
 
-function updateAllElementsIndexes(element, prefix, index) {
-  updateElementIndex(element, prefix, index);
-  const elements = element.querySelectorAll('*');
-  for (const child of elements) {
-    updateElementIndex(child, prefix, index);
+  function updateElementIndex(element, prefix, index) {
+    const findRegex = new RegExp('(' + prefix + '-(\\d+|__prefix__))');
+    const replacement = prefix + '-' + index;
+    // replace at [for]
+    const forAttr = element.getAttribute('for');
+    if (forAttr) {
+      element.setAttribute('for', forAttr.replace(findRegex, replacement));
+    }
+    // replace at [id]
+    const idAttr = element.getAttribute('id');
+    if (idAttr) {
+      element.setAttribute('id', idAttr.replace(findRegex, replacement));
+    }
+    // replace at [name]
+    const nameAttr = element.getAttribute('name');
+    if (nameAttr) {
+      element.setAttribute('name', nameAttr.replace(findRegex, replacement));
+    }
   }
-}
 
-function getPrefix(root) {
-  const inlineGroup = root.closest('.inline-group');
-  return inlineGroup.getAttribute('data-prefix');
-}
-
-function updateOrderFields(root) {
-  const inlineGroup = root.closest('.inline-group');
-  const orderField = inlineGroup.getAttribute('data-order-field');
-  if (!orderField) {
-    return;
+  function updateAllElementsIndexes(element, prefix, index) {
+    updateElementIndex(element, prefix, index);
+    const elements = element.querySelectorAll('*');
+    for (const child of elements) {
+      updateElementIndex(child, prefix, index);
+    }
   }
-  const template = root.querySelector('.inline-related.empty-form');
 
-  const orderSelector = 'input[name$="' + orderField + '"]';
-  Array
-    .from(root.querySelectorAll('.inline-related:not(.empty-form):not(.deleted)'))
-    .map(function(item){
-      const orderField = item.querySelector(orderSelector);
-      return {
-        item: item,
-        order: parseInt(orderField.value),
-      };
-    })
-    .sort(function(a, b) {
-      return a.order - b.order;
-    })
-    .map(function(item, index) {
-      return {
-        item: item.item,
-        order: index + 1,
+  function getPrefix(root) {
+    const inlineGroup = root.closest('.inline-group');
+    return inlineGroup.getAttribute('data-prefix');
+  }
+
+  function updateOrderFields(root) {
+    const inlineGroup = root.closest('.inline-group');
+    const orderField = inlineGroup.getAttribute('data-order-field');
+    if (!orderField) {
+      return;
+    }
+    const template = root.querySelector('.inline-related.empty-form');
+
+    const orderSelector = 'input[name$="' + orderField + '"]';
+    Array
+      .from(root.querySelectorAll('.inline-related:not(.empty-form):not(.deleted)'))
+      .map(function(item){
+        const orderField = item.querySelector(orderSelector);
+        return {
+          item: item,
+          order: parseInt(orderField.value),
+        };
+      })
+      .sort(function(a, b) {
+        return a.order - b.order;
+      })
+      .map(function(item, index) {
+        return {
+          item: item.item,
+          order: index + 1,
+        }
+      })
+      .forEach(function(item){
+        const orderField = item.item.querySelector(orderSelector);
+        orderField.value = item.order;
+
+        item.item.parentElement.insertBefore(item.item, template);
+      });
+  }
+
+  function updateAllIndexes(root) {
+    const prefix = getPrefix(root);
+    const elements = root.querySelectorAll('.inline-related:not(.empty-form)');
+    const activeCount = root.querySelectorAll('.inline-related:not(.empty-form):not(.deleted)').length;
+
+    let index = 0;
+    for (const item of elements) {
+      updateAllElementsIndexes(item, prefix, index);
+      index += 1;
+    }
+
+    const totalForms = document.querySelector('#id_' + prefix + '-TOTAL_FORMS');
+    const maxNumForms = document.querySelector('#id_' + prefix + '-MAX_NUM_FORMS');
+    const maxCount = maxNumForms.value === '' ? Number.MAX_SAFE_INTEGER : parseInt(maxNumForms.value, 10)
+
+    totalForms.value = index.toString();
+    root.querySelector('.iuw-add-image-btn').classList.toggle('visible-by-number', maxCount - activeCount > 0);
+
+    updateEmptyState(root);
+    updateOrderFields(root);
+  }
+
+  function getNext(root, prefix) {
+    let next = 1;
+    while (!!root.querySelector('#' + prefix + '-' + next)) {
+      next = next + 1;
+    }
+    return next;
+  }
+
+  // Previews use object URLs: release the previous one so replaced or removed
+  // images do not keep their file in memory.
+  function setPreviewFile(img, file) {
+    releasePreview(img);
+    img.src = URL.createObjectURL(file);
+  }
+
+  function releasePreview(img) {
+    if (img && img.src.startsWith('blob:')) {
+      URL.revokeObjectURL(img.src);
+    }
+  }
+
+  function cloneFromEmptyTemplate(root) {
+    const template = root.querySelector('.inline-related.empty-form');
+    if (!template) {
+        return null;
+    }
+
+    const prefix = getPrefix(root);
+    const row = template.cloneNode(true);
+    row.classList.remove('empty-form', 'last-related');
+    row.setAttribute('data-candelete', 'true');
+    row.id = prefix + '-' + getNext(root, prefix);
+
+    template.parentElement.insertBefore(row, template);
+
+    const inlineGroup = root.closest('.inline-group');
+    const orderField = inlineGroup.getAttribute('data-order-field');
+    if (!orderField) {
+      return row;
+    }
+    const orderSelector = 'input[name$="' + orderField + '"]';
+    const inputs = inlineGroup.querySelectorAll(orderSelector)
+    let order = 1;
+    for (const input of inputs) {
+      if (parseInt(input.value, 10) >= order) {
+        order = parseInt(input.value, 10) + 1;
       }
-    })
-    .forEach(function(item){
-      const orderField = item.item.querySelector(orderSelector);
-      orderField.value = item.order;
+    }
+    row.querySelector(orderSelector).value = order;
 
-      item.item.parentElement.insertBefore(item.item, template);
-    });
-}
-
-function updateAllIndexes(root) {
-  const prefix = getPrefix(root);
-  const elements = root.querySelectorAll('.inline-related:not(.empty-form)');
-  const activeCount = root.querySelectorAll('.inline-related:not(.empty-form):not(.deleted)').length;
-
-  let index = 0;
-  for (const item of elements) {
-    updateAllElementsIndexes(item, prefix, index);
-    index += 1;
-  }
-
-  const totalForms = document.querySelector('#id_' + prefix + '-TOTAL_FORMS');
-  const maxNumForms = document.querySelector('#id_' + prefix + '-MAX_NUM_FORMS');
-  const maxCount = maxNumForms.value === '' ? Number.MAX_SAFE_INTEGER : parseInt(maxNumForms.value, 10)
-
-  totalForms.value = index.toString();
-  root.querySelector('.iuw-add-image-btn').classList.toggle('visible-by-number', maxCount - activeCount > 0);
-
-  updateEmptyState(root);
-  updateOrderFields(root);
-}
-
-function getNext(root, prefix) {
-  let next = 1;
-  while (!!root.querySelector('#' + prefix + '-' + next)) {
-    next = next + 1;
-  }
-  return next;
-}
-
-function cloneFromEmptyTemplate(root) {
-  const template = root.querySelector('.inline-related.empty-form');
-  if (!template) {
-      return null;
-  }
-
-  const prefix = getPrefix(root);
-  const row = template.cloneNode(true);
-  row.classList.remove('empty-form', 'last-related');
-  row.setAttribute('data-candelete', 'true');
-  row.id = prefix + '-' + getNext(root, prefix);
-
-  template.parentElement.insertBefore(row, template);
-
-  const inlineGroup = root.closest('.inline-group');
-  const orderField = inlineGroup.getAttribute('data-order-field');
-  if (!orderField) {
     return row;
   }
-  const orderSelector = 'input[name$="' + orderField + '"]';
-  const inputs = inlineGroup.querySelectorAll(orderSelector)
-  let order = 1;
-  for (const input of inputs) {
-    if (parseInt(input.value, 10) >= order) {
-      order = parseInt(input.value, 10) + 1;
+
+  function handleAddNewImage(root, tempFileInput, inputFile = null) {
+    const files = inputFile ? [inputFile] : (tempFileInput.files || []);
+    if (!files.length) {
+      return;
     }
-  }
-  row.querySelector(orderSelector).value = order;
+    for (const file of files) {
+      if (!file.type.startsWith('image/')) {
+        continue;
+      }
+      if (!root.querySelector('.iuw-add-image-btn').classList.contains('visible-by-number')) {
+        break;
+      };
+      const row = cloneFromEmptyTemplate(root);
+      const img = document.createElement('img');
+      setPreviewFile(img, file);
+      row.appendChild(img);
+      const rowFileInput = row.querySelector('input[type=file]');
 
-  return row;
-}
+      const dataTransferList = new DataTransfer();
+      dataTransferList.items.add(file);
+      rowFileInput.files = dataTransferList.files;
 
-function handleAddNewImage(root, tempFileInput, inputFile = null) {
-  const files = inputFile ? [inputFile] : (tempFileInput.files || []);
-  if (!files.length) {
-    return;
-  }
-  for (const file of files) {
-    if (!file.type.startsWith('image/')) {
-      continue;
+      updateAllIndexes(root);
     }
-    if (!root.querySelector('.iuw-add-image-btn').classList.contains('visible-by-number')) {
-      break;
-    };
-    const row = cloneFromEmptyTemplate(root);
-    const img = document.createElement('img');
-    img.src = URL.createObjectURL(file);
-    row.appendChild(img);
-    const rowFileInput = row.querySelector('input[type=file]');
 
-    const dataTransferList = new DataTransfer();
-    dataTransferList.items.add(file);
-    rowFileInput.files = dataTransferList.files;
+    if (!tempFileInput) {
+      return;
+    }
+    tempFileInput.value = null
+  }
+
+  document.addEventListener('change', function(evt) {
+    const root = evt.target.closest('.iuw-inline-root');
+    if (!root) { return; }
+
+    const inlineRelated = evt.target.closest('.inline-related:not(.empty-form),.temp_file');
+    if (!inlineRelated) { return; }
+
+    const fileInput = evt.target.closest('input[type="file"]')
+    if (!fileInput?.files.length) { return; }
+
+    if (fileInput.classList.contains('temp_file')) {
+      return handleAddNewImage(root, fileInput);
+    }
+
+    const [file] = fileInput.files;
+    const imgTag = inlineRelated.querySelector('img');
+    setPreviewFile(imgTag, file);
+  });
+
+  function handlePreviewImage(previewItem) {
+    let image = previewItem.querySelector('img');
+    if (!image) {
+        return;
+    }
+    image = image.cloneNode(true);
+    IUWPreviewModal.createPreviewModal(image);
+    IUWPreviewModal.openPreviewModal();
+  }
+
+  function handleRemoveImage(previewItem) {
+    const root = previewItem.closest('.iuw-inline-root');
+
+    if (previewItem.classList.contains('has_original')) {
+      previewItem.classList.add('deleted');
+      const checkboxInput = previewItem.querySelector('input[type=checkbox]');
+      checkboxInput.checked = true;
+    } else {
+      releasePreview(previewItem.querySelector('img'));
+      previewItem.parentElement.removeChild(previewItem);
+    }
 
     updateAllIndexes(root);
   }
 
-  if (!tempFileInput) {
-    return;
-  }
-  tempFileInput.value = null
-}
-
-document.addEventListener('change', function(evt) {
-  const root = evt.target.closest('.iuw-inline-root');
-  if (!root) { return; }
-
-  const inlineRelated = evt.target.closest('.inline-related:not(.empty-form),.temp_file');
-  if (!inlineRelated) { return; }
-
-  const fileInput = evt.target.closest('input[type="file"]')
-  if (!fileInput?.files.length) { return; }
-
-  if (fileInput.classList.contains('temp_file')) {
-    return handleAddNewImage(root, fileInput);
-  }
-
-  const [file] = fileInput.files;
-  const imgTag = inlineRelated.querySelector('img');
-  imgTag.src = URL.createObjectURL(file);
-});
-
-function handlePreviewImage(previewItem) {
-  let image = previewItem.querySelector('img');
-  if (!image) {
+  document.addEventListener('click', function(evt) {
+    const target = evt.target;
+    const root = target.closest('.iuw-inline-root');
+    if (!root) {
       return;
-  }
-  image = image.cloneNode(true);
-  IUWPreviewModal.createPreviewModal(image);
-  IUWPreviewModal.openPreviewModal();
-}
+    }
 
-function handleRemoveImage(previewItem) {
-  const root = previewItem.closest('.iuw-inline-root');
+    const emptyMarker = target.closest('.iuw-empty');
+    if (emptyMarker) {
+      return root.querySelector('.temp_file').click();
+    }
 
-  if (previewItem.classList.contains('has_original')) {
-    previewItem.classList.add('deleted');
-    const checkboxInput = previewItem.querySelector('input[type=checkbox]');
-    checkboxInput.checked = true;
-  } else {
-    previewItem.parentElement.removeChild(previewItem);
-  }
+    const deleteButton = target.closest('.iuw-delete-icon');
+    if (deleteButton) {
+      return handleRemoveImage(target.closest('.inline-related'));
+    }
 
-  updateAllIndexes(root);
-}
+    if (target.closest('.iuw-add-image-btn')) {
+      root.querySelector('.temp_file').click();
+      return;
+    }
 
-document.addEventListener('click', function(evt) {
-  const target = evt.target;
-  const root = target.closest('.iuw-inline-root');
-  if (!root) {
-    return;
-  }
+    if (target.closest('.iuw-preview-icon')) {
+      return handlePreviewImage(target.closest('.inline-related'));
+    }
 
-  const emptyMarker = target.closest('.iuw-empty');
-  if (emptyMarker) {
-    return root.querySelector('.temp_file').click();
-  }
+    const inlineRelated = target.closest('.inline-related');
+    if (inlineRelated) {
+      const fileInput = inlineRelated.querySelector('input[type="file"]');
+      fileInput.click();
+    }
+  });
 
-  const deleteButton = target.closest('.iuw-delete-icon');
-  if (deleteButton) {
-    return handleRemoveImage(target.closest('.inline-related'));
-  }
-
-  if (target.closest('.iuw-add-image-btn')) {
-    root.querySelector('.temp_file').click();
-    return;
+  // Drag state is kept per root and only counts events targeting elements
+  // inside it, so drags elsewhere on the page do not affect the widget.
+  function getDropRoot(evt) {
+    const root = evt.target.closest && evt.target.closest('.iuw-inline-root');
+    if (!root || root.classList.contains('dragging')) { return null; }
+    return root;
   }
 
-  if (target.closest('.iuw-preview-icon')) {
-    return handlePreviewImage(target.closest('.inline-related'));
-  }
-
-  const inlineRelated = target.closest('.inline-related');
-  if (inlineRelated) {
-    const fileInput = inlineRelated.querySelector('input[type="file"]');
-    fileInput.click();
-  }
-});
-
-// Drag state is kept per root and only counts events targeting elements
-// inside it, so drags elsewhere on the page do not affect the widget.
-function getDropRoot(evt) {
-  const root = evt.target.closest && evt.target.closest('.iuw-inline-root');
-  if (!root || root.classList.contains('dragging')) { return null; }
-  return root;
-}
-
-function resetDropZone(root) {
-  root.dragCounter = 0;
-  root.classList.remove('drop-zone');
-}
-
-document.addEventListener('dragenter', function(evt) {
-  const root = getDropRoot(evt);
-  if (!root) { return; }
-
-  root.dragCounter = (root.dragCounter || 0) + 1;
-  root.classList.add('drop-zone');
-});
-
-document.addEventListener('dragover', function(evt) {
-  const root = evt.target.closest('.iuw-inline-root');
-  if (!root) { return; }
-
-  evt.preventDefault();
-});
-
-document.addEventListener('dragleave', function(evt) {
-  const root = getDropRoot(evt);
-  if (!root) { return; }
-
-  root.dragCounter = Math.max((root.dragCounter || 0) - 1, 0);
-  if (root.dragCounter === 0) {
+  function resetDropZone(root) {
+    root.dragCounter = 0;
     root.classList.remove('drop-zone');
   }
-});
 
-document.addEventListener('drop', function(evt) {
-  const root = getDropRoot(evt);
-  if (!root) { return; }
+  document.addEventListener('dragenter', function(evt) {
+    const root = getDropRoot(evt);
+    if (!root) { return; }
 
-  evt.preventDefault();
-  resetDropZone(root);
+    root.dragCounter = (root.dragCounter || 0) + 1;
+    root.classList.add('drop-zone');
+  });
 
-  if (!evt.dataTransfer.files.length) {
-    return;
-  }
-  for (const file of evt.dataTransfer.files) {
-    handleAddNewImage(root, null, file);
-  }
-});
+  document.addEventListener('dragover', function(evt) {
+    const root = evt.target.closest('.iuw-inline-root');
+    if (!root) { return; }
 
-function handleFinishOrdering (previewsContainer) {
-  const root = previewsContainer.closest('.iuw-inline-root');
-  root.classList.remove('dragging');
-  resetDropZone(root);
-  const inlineGroup = previewsContainer.closest('.inline-group');
-  const orderField = inlineGroup.getAttribute('data-order-field');
-  if (!orderField) {
-    return;
-  }
-  const orderSelector = 'input[name$="' + orderField + '"]';
+    evt.preventDefault();
+  });
 
-  const inlines = previewsContainer.querySelectorAll('.inline-related:not(.empty-form)');
-  let order = 1;
-  for (const inline of inlines) {
-    const orderInput = inline.querySelector(orderSelector)
-    orderInput.value = order;
-    order += 1;
-  }
+  document.addEventListener('dragleave', function(evt) {
+    const root = getDropRoot(evt);
+    if (!root) { return; }
 
-  updateAllIndexes(root);
-}
+    root.dragCounter = Math.max((root.dragCounter || 0) - 1, 0);
+    if (root.dragCounter === 0) {
+      root.classList.remove('drop-zone');
+    }
+  });
 
-function handleBeginOrdering(previewsContainer) {
-  const root = previewsContainer.closest('.iuw-inline-root');
-  root.classList.add('dragging');
-}
+  document.addEventListener('drop', function(evt) {
+    const root = getDropRoot(evt);
+    if (!root) { return; }
 
-function initialize(doc) {
-  if (!doc) {
-    doc = document;
-  }
-  const items = Array.from(doc.querySelectorAll('.iuw-inline-root .previews'));
-  for (const item of items) {
-    const root = item.closest('.iuw-inline-root');
-    const inlineGroup = root.closest('.inline-group');
-    updateAllIndexes(root);
+    evt.preventDefault();
+    resetDropZone(root);
 
-    if (!inlineGroup.getAttribute('data-order-field')) {
-      continue;
+    if (!evt.dataTransfer.files.length) {
+      return;
+    }
+    for (const file of evt.dataTransfer.files) {
+      handleAddNewImage(root, null, file);
+    }
+  });
+
+  function handleFinishOrdering (previewsContainer) {
+    const root = previewsContainer.closest('.iuw-inline-root');
+    root.classList.remove('dragging');
+    resetDropZone(root);
+    const inlineGroup = previewsContainer.closest('.inline-group');
+    const orderField = inlineGroup.getAttribute('data-order-field');
+    if (!orderField) {
+      return;
+    }
+    const orderSelector = 'input[name$="' + orderField + '"]';
+
+    const inlines = previewsContainer.querySelectorAll('.inline-related:not(.empty-form)');
+    let order = 1;
+    for (const inline of inlines) {
+      const orderInput = inline.querySelector(orderSelector)
+      orderInput.value = order;
+      order += 1;
     }
 
-    new Sortable(item, {
-      onStart: function(evt) {
-        handleBeginOrdering(evt.to);
-      },
-      onEnd: function(evt) {
-        handleFinishOrdering(evt.to);
-      }
-    });
+    updateAllIndexes(root);
   }
-}
 
-document.addEventListener('DOMContentLoaded', function() {
-  initialize();
-});
-document.addEventListener('htmx:afterSwap', function(ev) {
-  initialize(ev.target);
-})
+  function handleBeginOrdering(previewsContainer) {
+    const root = previewsContainer.closest('.iuw-inline-root');
+    root.classList.add('dragging');
+  }
+
+  function initialize(doc) {
+    if (!doc) {
+      doc = document;
+    }
+    const items = Array.from(doc.querySelectorAll('.iuw-inline-root .previews'));
+    for (const item of items) {
+      const root = item.closest('.iuw-inline-root');
+      const inlineGroup = root.closest('.inline-group');
+      updateAllIndexes(root);
+
+      if (!inlineGroup.getAttribute('data-order-field')) {
+        continue;
+      }
+
+      new Sortable(item, {
+        onStart: function(evt) {
+          handleBeginOrdering(evt.to);
+        },
+        onEnd: function(evt) {
+          handleFinishOrdering(evt.to);
+        }
+      });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    initialize();
+  });
+  document.addEventListener('htmx:afterSwap', function(ev) {
+    initialize(ev.target);
+  });
+
+  // Only initialize is public, for widgets added to the page dynamically.
+  window.IUWInline = {
+    initialize: initialize,
+  };
+})();
