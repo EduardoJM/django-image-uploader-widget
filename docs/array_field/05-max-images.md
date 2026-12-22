@@ -21,6 +21,6 @@ class TestWithArrayField(models.Model):
         verbose_name = "Test With Array Field"
 ```
 
-!!! warning "Validation"
+!!! info "Validation"
 
-    The limit, for now, is only on front-end widget. If you want to validate in server-side, do it by yourself for now.
+    The limit is applied by the widget and also validated on the server side by the form field.
