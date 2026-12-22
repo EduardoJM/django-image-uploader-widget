@@ -11,13 +11,13 @@ from .widget import ImageUploaderArrayWidget
 class ImageListFormField(forms.Field):
     default_error_messages = {
         "item_invalid": _("Item %(name)s in the array did not validate:"),
+        "max_images": _("Ensure this field has no more than %(max)s images."),
     }
 
     def __init__(self, max_images=1000, **kwargs):
         kwargs.pop("base_field")
-        self.max_length = kwargs.pop("max_length") or 150
-
-        self.required = False
+        self.max_length = kwargs.pop("max_length", None) or 150
+        self.max_images = max_images
         self.base_field = forms.ImageField(max_length=self.max_length)
         widget = ImageUploaderArrayWidget(max_images=max_images)
         kwargs.setdefault("widget", widget)
@@ -58,6 +58,14 @@ class ImageListFormField(forms.Field):
         errors = list(filter(None, errors))
         if errors:
             raise ValidationError(list(chain.from_iterable(errors)))
+        if len(cleaned_data) > self.max_images:
+            raise ValidationError(
+                self.error_messages["max_images"],
+                code="max_images",
+                params={"max": self.max_images},
+            )
+        self.validate(cleaned_data)
+        self.run_validators(cleaned_data)
         return cleaned_data
 
     def has_changed(self, initial, data):
