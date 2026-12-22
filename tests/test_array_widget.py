@@ -53,3 +53,33 @@ class GetContextTests(SimpleTestCase):
             self.subwidget_values(["a.png", upload]),
             [("/media/a.png", "a.png")],
         )
+
+
+class CustomizationTests(SimpleTestCase):
+    def test_renders_custom_texts_icons_and_accept(self):
+        widget = ImageUploaderArrayWidget(
+            drop_text="DROP-TEXT",
+            empty_text="EMPTY-TEXT",
+            empty_icon="<i>EMPTY-ICON</i>",
+            drop_icon="<i>DROP-ICON</i>",
+            add_icon="<i>ADD-ICON</i>",
+            add_image_text="ADD-TEXT",
+            accept="image/png",
+        )
+        html = widget.render("photos", ["a.png"])
+        for text in (
+            "DROP-TEXT",
+            "EMPTY-TEXT",
+            "<i>EMPTY-ICON</i>",
+            "<i>DROP-ICON</i>",
+            "<i>ADD-ICON</i>",
+            "ADD-TEXT",
+        ):
+            self.assertIn(text, html)
+        # data-accept plus the item, empty-form and temp file inputs.
+        self.assertEqual(html.count('accept="image/png"'), 4)
+        self.assertNotIn('accept="image/*"', html)
+
+    def test_default_accept_is_images(self):
+        html = ImageUploaderArrayWidget().render("photos", [])
+        self.assertIn('accept="image/*"', html)
