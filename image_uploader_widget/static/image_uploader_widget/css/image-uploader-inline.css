@@ -459,3 +459,23 @@ html[data-theme="dark"] {
 .iuw-preview-icon:focus-visible {
   opacity: 1;
 }
+.iuw-inline-root .iuw-drop-error {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: block;
+  width: auto;
+  height: auto;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: var(--error-fg, #ba2121);
+  color: #FFF;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.iuw-inline-root .iuw-drop-error[hidden] {
+  display: none;
+}

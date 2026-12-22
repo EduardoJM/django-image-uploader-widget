@@ -63,6 +63,15 @@
     IUWPreviewModal.openPreviewModal();
   }
 
+  // Shows the "unsupported file type" message for a few seconds.
+  function showDropError(root) {
+    const message = root.querySelector('.iuw-drop-error');
+    if (!message) { return; }
+    message.hidden = false;
+    clearTimeout(root.dropErrorTimer);
+    root.dropErrorTimer = setTimeout(function() { message.hidden = true; }, 3000);
+  }
+
   function acceptsFile(input, file) {
     const rules = (input.getAttribute('accept') || 'image/*')
       .split(',')
@@ -161,7 +170,10 @@
     const file = Array.from(evt.dataTransfer.files).find(function(item) {
       return acceptsFile(fileInput, item);
     });
-    if (!file) { return; }
+    if (!file) {
+      if (evt.dataTransfer.files.length) { showDropError(root); }
+      return;
+    }
 
     const dataTransfer = new DataTransfer();
     dataTransfer.items.add(file);

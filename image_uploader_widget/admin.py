@@ -18,6 +18,7 @@ class ImageUploaderInline(admin.StackedInline):
     empty_icon = ""
     drop_icon = ""
     add_icon = ""
+    drop_error_text = ""
     accept = "image/*"
 
     formfield_overrides = {models.ImageField: {"widget": ImageUploaderInlineWidget()}}
@@ -43,6 +44,9 @@ class ImageUploaderInline(admin.StackedInline):
     def get_accept(self):
         return self.accept
 
+    def get_drop_error_text(self):
+        return self.drop_error_text
+
     def get_formset(self, request, obj=None, **kwargs):
         item = super(ImageUploaderInline, self).get_formset(request, obj, **kwargs)
         item.add_image_text = self.get_add_image_text()
@@ -52,6 +56,7 @@ class ImageUploaderInline(admin.StackedInline):
         item.drop_icon = self.get_drop_icon()
         item.add_icon = self.get_add_icon()
         item.accept = self.get_accept()
+        item.drop_error_text = self.get_drop_error_text()
         return item
 
     @property
