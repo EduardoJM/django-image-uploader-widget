@@ -1350,12 +1350,14 @@
 <a id="__codelineno-0-14" name="__codelineno-0-14"></a><a href="#__codelineno-0-14"><span class="linenos" data-linenos="14 "></span></a>                <span class="n">add_icon</span><span class="o">=</span><span class="s2">"&lt;svg ...&gt;&lt;/svg&gt;"</span><span class="p">,</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15"></a><a href="#__codelineno-0-15"><span class="linenos" data-linenos="15 "></span></a>                <span class="n">add_image_text</span><span class="o">=</span><span class="s2">"Custom Add Image Text"</span><span class="p">,</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16"></a><a href="#__codelineno-0-16"><span class="linenos" data-linenos="16 "></span></a>                <span class="n">accept</span><span class="o">=</span><span class="s2">"image/png,image/jpeg"</span><span class="p">,</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17"></a><a href="#__codelineno-0-17"><span class="linenos" data-linenos="17 "></span></a>            <span class="p">),</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18"></a><a href="#__codelineno-0-18"><span class="linenos" data-linenos="18 "></span></a>        <span class="p">}</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><a href="#__codelineno-0-19"><span class="linenos" data-linenos="19 "></span></a>        <span class="n">fields</span> <span class="o">=</span> <span class="s2">"__all__"</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17"></a><a href="#__codelineno-0-17"><span class="linenos" data-linenos="17 "></span></a>                <span class="n">drop_error_text</span><span class="o">=</span><span class="s2">"Custom Unsupported File Text"</span><span class="p">,</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18"></a><a href="#__codelineno-0-18"><span class="linenos" data-linenos="18 "></span></a>            <span class="p">),</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19"></a><a href="#__codelineno-0-19"><span class="linenos" data-linenos="19 "></span></a>        <span class="p">}</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20"></a><a href="#__codelineno-0-20"><span class="linenos" data-linenos="20 "></span></a>        <span class="n">fields</span> <span class="o">=</span> <span class="s2">"__all__"</span>
 </code></pre></div>
 <p>When the widget is set this way, also pass <code>max_images</code> and, if the field uses a custom storage, <code>storage</code>, because the field defaults are only applied to the widget it creates itself.</p>
-<p>It is also possible to subclass the widget and override the <code>get_*</code> methods (<code>get_drop_text</code>, <code>get_drop_icon</code>, <code>get_empty_text</code>, <code>get_empty_icon</code>, <code>get_add_icon</code>, <code>get_add_image_text</code> and <code>get_accept</code>).</p>
+<p>It is also possible to subclass the widget and override the <code>get_*</code> methods (<code>get_drop_text</code>, <code>get_drop_icon</code>, <code>get_empty_text</code>, <code>get_empty_icon</code>, <code>get_add_icon</code>, <code>get_add_image_text</code>, <code>get_accept</code> and <code>get_drop_error_text</code>).</p>
+<p><code>drop_error_text</code> is shown for a few seconds when none of the dropped or selected files is an image (default: "Unsupported file type.").</p>
 
 
 
