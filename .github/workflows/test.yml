@@ -7,6 +7,7 @@ on:
     paths:
       - image_uploader_widget/**
       - tests/**
+      - tests_postgres/**
       - demo/**
       - .github/workflows/**
       - pyproject.toml
@@ -28,6 +29,20 @@ jobs:
           - python: "3.14"
             django: "6.1"
     name: test (python ${{ matrix.python }}, django ${{ matrix.django }})
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_USE_POSTGRES: "1"
     steps:
       - uses: actions/checkout@v7
 
@@ -40,4 +55,4 @@ jobs:
         run: pip install ".[test]" "django~=${{ matrix.django }}.0"
 
       - name: Run tests
-        run: python manage.py test tests
+        run: python manage.py test tests tests_postgres

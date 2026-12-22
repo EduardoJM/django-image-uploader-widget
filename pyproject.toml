@@ -64,6 +64,11 @@ include = ["image_uploader_widget*"]
 [tool.poe.tasks.test]
 cmd = "python manage.py test tests"
 
+# Also runs the database tests; needs a PostgreSQL server (see demo/settings.py).
+[tool.poe.tasks.test_pg]
+cmd = "python manage.py test tests tests_postgres"
+env = { DATABASE_USE_POSTGRES = "1" }
+
 [tool.poe.tasks.run_pg]
 cmd = "python manage.py runserver"
 env = { DATABASE_USE_POSTGRES = "1" }

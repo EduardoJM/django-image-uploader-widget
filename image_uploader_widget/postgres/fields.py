@@ -87,7 +87,13 @@ class ImageListField(ArrayField):
             if file and not file._committed:
                 file.save(file.name, file.file, save=False)
 
-        return value
+        # FieldFile.save() assigns its own name to the instance attribute,
+        # replacing the whole list: put the list of saved names back. Django
+        # 6.0+ saves that attribute, so without this the first path would be
+        # stored as an array of characters.
+        names = [file.name for file in value]
+        setattr(model_instance, self.attname, names)
+        return names
 
     def save_form_data(self, instance, data):
         if not data:
