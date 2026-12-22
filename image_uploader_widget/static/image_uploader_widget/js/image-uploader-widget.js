@@ -1,4 +1,10 @@
-document.addEventListener('DOMContentLoaded', function(){
+// Listeners are delegated to document, so they are registered right away:
+// the widget also works when this script is injected after DOMContentLoaded
+// (htmx swaps, dynamic loading). The IIFE keeps helpers out of the global
+// scope, where they would clash with image-uploader-inline.js.
+(function(){
+  let draggingWidget = null;
+
   function changeImagePreview(root, input) {
     if (!input) {
       input = root.querySelector('input[type=file]');
@@ -53,6 +59,20 @@ document.addEventListener('DOMContentLoaded', function(){
     IUWPreviewModal.openPreviewModal();
   }
 
+  function acceptsFile(input, file) {
+    const rules = (input.getAttribute('accept') || 'image/*')
+      .split(',')
+      .map(function(rule) { return rule.trim().toLowerCase(); })
+      .filter(Boolean);
+    const name = file.name.toLowerCase();
+    const type = (file.type || '').toLowerCase();
+    return rules.some(function(rule) {
+      if (rule.startsWith('.')) { return name.endsWith(rule); }
+      if (rule.endsWith('/*')) { return type.startsWith(rule.slice(0, -1)); }
+      return type === rule;
+    });
+  }
+
   function handleRemoveImage(root) {
     const checkbox = root.querySelector('input[type="checkbox"]');
     if (checkbox) {
@@ -93,7 +113,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const root = evt.target.closest('.iuw-root');
     if (!root) { return; }
 
-    window.draggingWidget = root;
+    draggingWidget = root;
     root.classList.add('drop-zone');
   });
 
@@ -105,14 +125,14 @@ document.addEventListener('DOMContentLoaded', function(){
   });
 
   document.addEventListener('dragleave', function(evt) {
-    if (evt.relatedTarget && evt.relatedTarget.closest('.iuw-root') === window.draggingWidget) {
+    if (evt.relatedTarget && evt.relatedTarget.closest('.iuw-root') === draggingWidget) {
       return;
     }
     const root = evt.target.closest('.iuw-root');
     if (!root) { return; }
 
     root.classList.remove('drop-zone');
-    window.draggingWidget = null;
+    draggingWidget = null;
   });
 
   document.addEventListener('dragend', function(evt) {
@@ -123,25 +143,25 @@ document.addEventListener('DOMContentLoaded', function(){
   });
 
   document.addEventListener('drop', function(evt) {
-    const root = window.draggingWidget;
+    const root = draggingWidget;
     if (!root) { return; }
 
     evt.preventDefault();
 
-    window.draggingWidget = null;
+    draggingWidget = null;
     root.classList.remove('drop-zone');
-    if (!evt.dataTransfer.files.length) {
-        return;
-    }
 
-    for (const file of evt.dataTransfer.files) {
-      if (!file.type.startsWith('image/')) {
-        return;
-      }
-    }
-
+    // The input holds a single file: keep the first one it accepts, so the
+    // preview and the submitted file are the same.
     const fileInput = root.querySelector('input[type="file"]');
-    fileInput.files = evt.dataTransfer.files;
+    const file = Array.from(evt.dataTransfer.files).find(function(item) {
+      return acceptsFile(fileInput, item);
+    });
+    if (!file) { return; }
+
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(file);
+    fileInput.files = dataTransfer.files;
     changeImagePreview(root, fileInput);
   });
-});
+})();
