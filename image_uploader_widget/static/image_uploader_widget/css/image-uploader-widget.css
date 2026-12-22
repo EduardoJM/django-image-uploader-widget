@@ -83,7 +83,10 @@ html[data-theme="dark"] {
   /* behaviour */
   user-select: none;
   /* sizing */
-  flex: 1;
+  /* auto basis and stretch keep the fixed height and full width when the
+     admin lays out the field as a column (Django 6.1+). */
+  flex: 1 1 auto;
+  align-self: stretch;
   min-width: 300px;
   height: 200px;
   /* shape */
