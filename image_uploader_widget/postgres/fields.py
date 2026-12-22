@@ -98,6 +98,9 @@ class ImageListField(ArrayField):
         return super().formfield(
             **{
                 "form_class": ImageListFormField,
+                # self.max_length is reset to None by Field.__init__; the base
+                # field holds the configured file name length.
+                "max_length": self.base_field.max_length,
                 **kwargs,
                 "max_images": self.max_images,
             }
