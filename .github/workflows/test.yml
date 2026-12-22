@@ -37,7 +37,7 @@ jobs:
           python-version: ${{ matrix.python }}
 
       - name: Install Dependencies
-        run: pip install . "django~=${{ matrix.django }}.0" psycopg2-binary
+        run: pip install ".[test]" "django~=${{ matrix.django }}.0"
 
       - name: Run tests
         run: python manage.py test tests

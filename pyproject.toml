@@ -29,7 +29,8 @@ classifiers = [
 
 [project.optional-dependencies]
 dev = ["black", "isort", "pre-commit", "poethepoet"]
-test = ["playwright==1.48.0"]
+# django.contrib.postgres needs psycopg to import, even with SQLite.
+test = ["psycopg2-binary"]
 docs = [
   "mkdocs",
   "mkdocs-material",
@@ -59,13 +60,8 @@ zip-safe = false
 [tool.setuptools.packages.find]
 include = ["image_uploader_widget*"]
 
-[tool.poe.tasks.test_pg]
-cmd = "python manage.py test"
-env = { DATABASE_USE_POSTGRES = "1" }
-
-[tool.poe.tasks.test_pg_currently]
-cmd = "python manage.py test --tag currently"
-env = { DATABASE_USE_POSTGRES = "1" }
+[tool.poe.tasks.test]
+cmd = "python manage.py test tests"
 
 [tool.poe.tasks.run_pg]
 cmd = "python manage.py runserver"
