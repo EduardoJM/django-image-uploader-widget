@@ -1,7 +1,7 @@
 from django.contrib.admin.sites import AdminSite
 from django.test import RequestFactory, SimpleTestCase
 
-from demo.inline.models import Inline, InlineItem
+from demo.inline.models import Gallery, GalleryImage
 from image_uploader_widget.admin import ImageUploaderInline
 
 
@@ -16,13 +16,13 @@ class SuperUser:
 def build_formset(inline_class):
     request = RequestFactory().get("/")
     request.user = SuperUser()
-    return request, inline_class(Inline, AdminSite()).get_formset(request)
+    return request, inline_class(Gallery, AdminSite()).get_formset(request)
 
 
 class InlineHookTests(SimpleTestCase):
     def test_attributes_are_passed_to_formset(self):
         class CustomInline(ImageUploaderInline):
-            model = InlineItem
+            model = GalleryImage
             drop_text = "DROP"
             drop_error_text = "INLINE-ERROR"
             accept = "image/png"
@@ -36,7 +36,7 @@ class InlineHookTests(SimpleTestCase):
         received = []
 
         class CustomInline(ImageUploaderInline):
-            model = InlineItem
+            model = GalleryImage
 
             def get_drop_text(self, request):
                 received.append(request)
@@ -50,7 +50,7 @@ class InlineHookTests(SimpleTestCase):
 
     def test_hooks_without_request_still_work(self):
         class LegacyInline(ImageUploaderInline):
-            model = InlineItem
+            model = GalleryImage
 
             def get_empty_text(self):
                 return "LEGACY"

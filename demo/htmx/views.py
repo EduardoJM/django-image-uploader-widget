@@ -1,99 +1,45 @@
 from django.contrib.messages import SUCCESS, add_message
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 
-from demo.array_field.forms import TestWithArrayFieldForm
-from demo.array_field.models import TestWithArrayField
-from demo.widget.models import NonRequired, Required
+from demo.array_field.forms import AlbumForm
 
-from .forms import NonRequiredForm, RequiredForm
+from .forms import OptionalImageForm, RequiredImageForm
 
 
-def widget_required(request, pk=None):
-    instance = Required.objects.get(pk=pk) if pk else None
+def edit_form(request, form_class, url_name, pk=None):
+    """Renders the form fragment that the htmx page swaps in."""
+    model = form_class._meta.model
+    instance = get_object_or_404(model, pk=pk) if pk else None
+    form = form_class(instance=instance)
     if request.method == "POST":
-        form = RequiredForm(instance=instance, data=request.POST, files=request.FILES)
+        form = form_class(instance=instance, data=request.POST, files=request.FILES)
         if form.is_valid():
-            form.save()
-            instance = form.instance
-            form = RequiredForm(instance=instance)
+            instance = form.save()
+            form = form_class(instance=instance)
             add_message(request, SUCCESS, "Saved")
-    else:
-        form = RequiredForm(instance=instance)
 
+    context = {"form": form, "instance": instance, "post_url": reverse(url_name)}
+    return render(request, "htmx/form.html", context=context)
+
+
+def required_image(request, pk=None):
+    return edit_form(request, RequiredImageForm, "required", pk)
+
+
+def optional_image(request, pk=None):
+    return edit_form(request, OptionalImageForm, "optional", pk)
+
+
+def album(request, pk=None):
+    return edit_form(request, AlbumForm, "array", pk)
+
+
+def page(request, theme=None):
+    """Empty page whose button loads a form fragment with htmx."""
     context = {
-        "form": form,
-        "instance": instance,
-        "post_url": reverse("required"),
+        "destination": request.GET.get("destination"),
+        "media": RequiredImageForm().media + AlbumForm().media,
+        "theme": theme,
     }
-    template = "test_htmx_widget.html"
-    return render(request, template, context=context)
-
-
-def widget_optional(request, pk=None):
-    instance = NonRequired.objects.get(pk=pk) if pk else None
-    if request.method == "POST":
-        form = NonRequiredForm(
-            instance=instance, data=request.POST, files=request.FILES
-        )
-        if form.is_valid():
-            form.save()
-            instance = form.instance
-            form = NonRequiredForm(instance=instance)
-            add_message(request, SUCCESS, "Saved")
-    else:
-        form = NonRequiredForm(instance=instance)
-
-    context = {
-        "form": form,
-        "instance": instance,
-        "post_url": reverse("optional"),
-    }
-    template = "test_htmx_widget.html"
-    return render(request, template, context=context)
-
-
-def array_field_required(request, pk=None):
-    instance = TestWithArrayField.objects.get(pk=pk) if pk else None
-    if request.method == "POST":
-        form = TestWithArrayFieldForm(
-            instance=instance, data=request.POST, files=request.FILES
-        )
-        if form.is_valid():
-            form.save()
-            instance = form.instance
-            form = TestWithArrayFieldForm(instance=instance)
-            add_message(request, SUCCESS, "Saved")
-    else:
-        form = TestWithArrayFieldForm(instance=instance)
-
-    context = {
-        "form": form,
-        "instance": instance,
-        "post_url": reverse("array"),
-    }
-    template = "test_htmx_widget.html"
-    return render(request, template, context=context)
-
-
-def base(request, extra_context=None):
-    if not extra_context:
-        extra_context = {}
-    destination = request.GET.get("destination")
-    form = RequiredForm()
-    form2 = TestWithArrayFieldForm()
-    context = {
-        "destination": destination,
-        "media": form.media + form2.media,
-        **extra_context,
-    }
-    template = "test_htmx.html"
-    return render(request, template, context=context)
-
-
-def base_light(request):
-    return base(request, extra_context={"theme": "iuw-light"})
-
-
-def base_dark(request):
-    return base(request, extra_context={"theme": "iuw-dark"})
+    return render(request, "htmx/page.html", context=context)

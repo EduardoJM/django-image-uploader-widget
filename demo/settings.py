@@ -1,3 +1,9 @@
+"""Settings for the demo project.
+
+For local development and tests only: the secret key is public, DEBUG is on
+and every host is allowed. Never use these settings in production.
+"""
+
 import os
 
 BASE_DIR = os.path.dirname(os.path.dirname(__file__))
@@ -23,17 +29,6 @@ TEMPLATES = [
 ]
 
 ALLOWED_HOSTS = ["*"]
-
-CACHED_STORAGE = False
-
-if CACHED_STORAGE:
-    DEFAULT_FILE_STORAGE = "django.contrib.staticfiles.storage.CachedStaticFilesStorage"
-    STATICFILES_STORAGE = "django.contrib.staticfiles.storage.CachedStaticFilesStorage"
-    STATICFILES_FINDERS = (
-        "django.contrib.staticfiles.finders.FileSystemFinder",
-        "django.contrib.staticfiles.finders.AppDirectoriesFinder",
-        "django.contrib.staticfiles.finders.DefaultStorageFinder",
-    )
 
 # Application definition
 
@@ -67,8 +62,8 @@ ROOT_URLCONF = "demo.urls"
 WSGI_APPLICATION = "demo.wsgi.application"
 
 
-# Database
-# https://docs.djangoproject.com/en/1.6/ref/settings/#databases
+# SQLite by default; set DATABASE_USE_POSTGRES=1 to use PostgreSQL, which the
+# array field demo needs.
 if os.environ.get("DATABASE_USE_POSTGRES", "0") == "1":
     DATABASES = {
         "default": {
@@ -88,16 +83,11 @@ else:
         }
     }
 
-# Internationalization
-# https://docs.djangoproject.com/en/1.6/topics/i18n/
-
 LANGUAGE_CODE = "en"
 
 TIME_ZONE = "UTC"
 
 USE_I18N = True
-
-USE_L10N = True
 
 USE_TZ = True
 

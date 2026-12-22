@@ -1,6 +1,6 @@
 from django.test import SimpleTestCase
 
-from demo.inline.models import InlineItem
+from demo.inline.models import GalleryImage
 from image_uploader_widget.admin import ImageUploaderInline
 from image_uploader_widget.postgres.widget import ImageUploaderArrayWidget
 from image_uploader_widget.widgets import ImageUploaderWidget
@@ -26,7 +26,7 @@ class ImageClickActionTests(SimpleTestCase):
 
     def test_inline_passes_action_to_formset(self):
         class CustomInline(ImageUploaderInline):
-            model = InlineItem
+            model = GalleryImage
             image_click_action = "preview"
 
         _, formset = build_formset(CustomInline)

@@ -2,7 +2,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase
 
-from demo.array_field.models import TestWithArrayField
+from demo.array_field.models import Album
 from image_uploader_widget.postgres.fields import ImageListField
 from image_uploader_widget.postgres.forms import ImageListFormField
 
@@ -44,7 +44,7 @@ class ImageListFormFieldTests(SimpleTestCase):
         self.assertEqual(ctx.exception.error_list[0].code, "custom")
 
     def test_rejects_more_than_max_images(self):
-        field = TestWithArrayField._meta.get_field("images").formfield()
+        field = Album._meta.get_field("images").formfield()
         self.assertEqual(field.clean(["a.png", "b.png"]), ["a.png", "b.png"])
         with self.assertRaises(ValidationError) as ctx:
             field.clean(["a.png", "b.png", "c.png"])

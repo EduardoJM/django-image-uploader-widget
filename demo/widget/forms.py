@@ -2,10 +2,12 @@ from django import forms
 
 from image_uploader_widget.widgets import ImageUploaderWidget
 
-from .models import Custom
+from .models import CustomizedImage
 
 
-class TestForm(forms.ModelForm):
+class ImageWidgetForm(forms.ModelForm):
+    """Renders the ``image`` field of any model with the widget."""
+
     class Meta:
         widgets = {
             "image": ImageUploaderWidget(),
@@ -13,9 +15,9 @@ class TestForm(forms.ModelForm):
         fields = "__all__"
 
 
-class TestCustomForm(forms.ModelForm):
+class CustomizedImageForm(forms.ModelForm):
     class Meta:
-        model = Custom
+        model = CustomizedImage
         widgets = {
             "image": ImageUploaderWidget(
                 drop_icon="@drop_icon@",

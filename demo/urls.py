@@ -3,6 +3,8 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+admin.site.site_header = "django-image-uploader-widget demo"
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("htmx/", include("demo.htmx.urls")),
