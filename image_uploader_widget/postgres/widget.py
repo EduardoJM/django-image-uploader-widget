@@ -4,7 +4,7 @@ from typing import Any, List
 from django import forms
 from django.contrib.postgres.forms import SplitArrayWidget
 from django.core.files.storage import default_storage
-from django.core.files.uploadedfile import InMemoryUploadedFile
+from django.core.files.uploadedfile import UploadedFile
 
 
 class ImageUploaderArrayWidget(SplitArrayWidget):
@@ -45,7 +45,7 @@ class ImageUploaderArrayWidget(SplitArrayWidget):
         super().__init__(widget, 0, **kwargs)
 
     def _get_image(self, path):
-        if isinstance(path, InMemoryUploadedFile):
+        if isinstance(path, UploadedFile):
             return None
         return default_storage.url(path)
 
@@ -54,16 +54,23 @@ class ImageUploaderArrayWidget(SplitArrayWidget):
 
     def get_context(self, name, value, attrs=None):
         value_raw = value or []
-        value = list(filter(None, self.get_files_from_value([*value_raw])))
+        # Keep url/raw pairs together: new uploads have no url and are
+        # dropped, which would otherwise shift the raw paths.
+        pairs = [
+            (url, raw)
+            for url, raw in zip(self.get_files_from_value(value_raw), value_raw)
+            if url
+        ]
+        value = [url for url, _ in pairs]
         self.size = len(value)
 
         context = super(ImageUploaderArrayWidget, self).get_context(name, value, attrs)
         if not context:
             context = {}
 
-        for i in range(0, len(value)):
-            context["widget"]["subwidgets"][i]["value"] = value[i]
-            context["widget"]["subwidgets"][i]["value_raw"] = value_raw[i]
+        for subwidget, (url, raw) in zip(context["widget"]["subwidgets"], pairs):
+            subwidget["value"] = url
+            subwidget["value_raw"] = raw
 
         return {
             **context,
