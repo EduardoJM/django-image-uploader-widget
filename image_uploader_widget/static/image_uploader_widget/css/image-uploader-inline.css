@@ -479,3 +479,22 @@ html[data-theme="dark"] {
 .iuw-inline-root .iuw-drop-error[hidden] {
   display: none;
 }
+
+/* grid layout: wrap the images in rows instead of scrolling horizontally */
+.iuw-inline-root.iuw-grid {
+  height: auto;
+  min-height: 200px;
+  overflow: visible;
+  flex-wrap: wrap;
+  align-content: flex-start;
+}
+.iuw-inline-root.iuw-grid > div.previews {
+  height: auto;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.iuw-inline-root.iuw-grid .inline-related,
+.iuw-inline-root.iuw-grid .iuw-add-image-btn {
+  height: 160px;
+  margin: 5px;
+}

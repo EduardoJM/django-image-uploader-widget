@@ -10,7 +10,7 @@
   data-array-field="1"
   data-prefix="{{ inline_admin_formset.formset.prefix }}"
 >
-  <div class="iuw-inline-root" data-image-click="{{ custom.image_click_action }}">
+  <div class="iuw-inline-root{% if custom.layout == 'grid' %} iuw-grid{% endif %}" data-image-click="{{ custom.image_click_action }}">
     <input type="hidden" name="{{ inline_admin_formset.formset.prefix }}-TOTAL_FORMS" value="0" id="id_{{ inline_admin_formset.formset.prefix }}-TOTAL_FORMS" />
     <input type="hidden" name="{{ inline_admin_formset.formset.prefix }}-INITIAL_FORMS" value="0" id="id_{{ inline_admin_formset.formset.prefix }}-INITIAL_FORMS" />
     <input type="hidden" name="{{ inline_admin_formset.formset.prefix }}-MIN_NUM_FORMS" value="0" id="id_{{ inline_admin_formset.formset.prefix }}-MIN_NUM_FORMS" />
