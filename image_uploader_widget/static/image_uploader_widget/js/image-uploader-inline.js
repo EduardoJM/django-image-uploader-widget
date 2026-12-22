@@ -1,6 +1,3 @@
-window.dragCounter = 0;
-window.draggingEditor = null;
-
 function updateEmptyState(root) {
   const items = root.querySelectorAll('.inline-related:not(.empty-form):not(.deleted)');
   root.classList.toggle('empty', items.length == 0);
@@ -70,15 +67,14 @@ function updateOrderFields(root) {
       const orderField = item.item.querySelector(orderSelector);
       orderField.value = item.order;
 
-      const parent = item.item.parentElement;
-      parent.removeChild(item.item);
-      parent.appendChild(item.item, template);
+      item.item.parentElement.insertBefore(item.item, template);
     });
 }
 
 function updateAllIndexes(root) {
   const prefix = getPrefix(root);
   const elements = root.querySelectorAll('.inline-related:not(.empty-form)');
+  const activeCount = root.querySelectorAll('.inline-related:not(.empty-form):not(.deleted)').length;
 
   let index = 0;
   for (const item of elements) {
@@ -91,7 +87,7 @@ function updateAllIndexes(root) {
   const maxCount = maxNumForms.value === '' ? Number.MAX_SAFE_INTEGER : parseInt(maxNumForms.value, 10)
 
   totalForms.value = index.toString();
-  root.querySelector('.iuw-add-image-btn').classList.toggle('visible-by-number', maxCount - elements.length > 0);
+  root.querySelector('.iuw-add-image-btn').classList.toggle('visible-by-number', maxCount - activeCount > 0);
 
   updateEmptyState(root);
   updateOrderFields(root);
@@ -117,7 +113,7 @@ function cloneFromEmptyTemplate(root) {
   row.setAttribute('data-candelete', 'true');
   row.id = prefix + '-' + getNext(root, prefix);
 
-  template.parentElement.appendChild(row);
+  template.parentElement.insertBefore(row, template);
 
   const inlineGroup = root.closest('.inline-group');
   const orderField = inlineGroup.getAttribute('data-order-field');
@@ -138,7 +134,7 @@ function cloneFromEmptyTemplate(root) {
 }
 
 function handleAddNewImage(root, tempFileInput, inputFile = null) {
-  files = inputFile ? [inputFile] : (tempFileInput.files || []);
+  const files = inputFile ? [inputFile] : (tempFileInput.files || []);
   if (!files.length) {
     return;
   }
@@ -244,13 +240,24 @@ document.addEventListener('click', function(evt) {
   }
 });
 
-document.addEventListener('dragenter', function(evt) {
-  const root = evt.target.closest('.iuw-inline-root');
-  if (!root) { return; }
-  if (root.classList.contains('dragging')) { return; }
+// Drag state is kept per root and only counts events targeting elements
+// inside it, so drags elsewhere on the page do not affect the widget.
+function getDropRoot(evt) {
+  const root = evt.target.closest && evt.target.closest('.iuw-inline-root');
+  if (!root || root.classList.contains('dragging')) { return null; }
+  return root;
+}
 
-  window.dragCounter = window.dragCounter + 1;
-  window.draggingEditor = root;
+function resetDropZone(root) {
+  root.dragCounter = 0;
+  root.classList.remove('drop-zone');
+}
+
+document.addEventListener('dragenter', function(evt) {
+  const root = getDropRoot(evt);
+  if (!root) { return; }
+
+  root.dragCounter = (root.dragCounter || 0) + 1;
   root.classList.add('drop-zone');
 });
 
@@ -262,48 +269,21 @@ document.addEventListener('dragover', function(evt) {
 });
 
 document.addEventListener('dragleave', function(evt) {
-  window.dragCounter = window.dragCounter - 1;
-  if (window.dragCounter > 0) {
-    return;
-  }
-  if (!window.draggingEditor) {
-    return;
-  }
-  if (evt.relatedTarget && evt.relatedTarget.closest('.iuw-inline-root') === window.draggingEditor) {
-    return;
-  }
+  const root = getDropRoot(evt);
+  if (!root) { return; }
 
-  const root = window.draggingEditor;
-  root.classList.remove('drop-zone');
-});
-
-document.addEventListener('dragend', function(evt) {
-  window.dragCounter = window.dragCounter - 1;
-  if (window.dragCounter > 0) {
-    return;
+  root.dragCounter = Math.max((root.dragCounter || 0) - 1, 0);
+  if (root.dragCounter === 0) {
+    root.classList.remove('drop-zone');
   }
-  if (!window.draggingEditor) {
-    return;
-  }
-  if (evt.relatedTarget && evt.relatedTarget.closest('.iuw-inline-root') === window.draggingEditor) {
-      return;
-  }
-
-  const root = window.draggingEditor;
-  if (root.classList.contains('dragging')) { return; }
-
-  root.classList.remove('drop-zone');
 });
 
 document.addEventListener('drop', function(evt) {
-  const root = window.draggingEditor;
+  const root = getDropRoot(evt);
   if (!root) { return; }
 
-  if (root.classList.contains('dragging')) { return; }
-
   evt.preventDefault();
-  window.draggingEditor = null;
-  root.classList.remove('drop-zone');
+  resetDropZone(root);
 
   if (!evt.dataTransfer.files.length) {
     return;
@@ -316,6 +296,7 @@ document.addEventListener('drop', function(evt) {
 function handleFinishOrdering (previewsContainer) {
   const root = previewsContainer.closest('.iuw-inline-root');
   root.classList.remove('dragging');
+  resetDropZone(root);
   const inlineGroup = previewsContainer.closest('.inline-group');
   const orderField = inlineGroup.getAttribute('data-order-field');
   if (!orderField) {
@@ -323,11 +304,12 @@ function handleFinishOrdering (previewsContainer) {
   }
   const orderSelector = 'input[name$="' + orderField + '"]';
 
-  const inlines = previewsContainer.querySelectorAll('.inline-related');
+  const inlines = previewsContainer.querySelectorAll('.inline-related:not(.empty-form)');
   let order = 1;
   for (const inline of inlines) {
     const orderInput = inline.querySelector(orderSelector)
     orderInput.value = order;
+    order += 1;
   }
 
   updateAllIndexes(root);
