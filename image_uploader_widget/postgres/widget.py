@@ -124,6 +124,10 @@ class ImageUploaderArrayWidget(SplitArrayWidget):
             total_forms = int(data.get(f"{name}-TOTAL_FORMS") or 0)
         except ValueError:
             total_forms = 0
+        # Every submitted row sends at least one key (RAW or image), so a
+        # TOTAL_FORMS above the number of other submitted keys is forged: cap
+        # it to avoid looping over an attacker-controlled range.
+        total_forms = min(total_forms, len(data) - 1 + len(files))
         result = []
         for i in range(0, total_forms):
             image_file = files.get(f"{name}-{i}-image")
