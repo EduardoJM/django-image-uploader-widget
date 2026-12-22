@@ -12,7 +12,7 @@ msgstr ""
 #: image_uploader_widget/postgres/forms.py:13
 #, python-format
 msgid "Item %(name)s in the array did not validate:"
-msgstr "El elemento %(nth)s del arreglo no se pudo validar:"
+msgstr "El elemento %(name)s del arreglo no se pudo validar:"
 
 #: image_uploader_widget/templates/admin/edit_inline/image_uploader.html:48
 #: image_uploader_widget/templates/postgres/widgets/image_array.html:102
@@ -36,3 +36,11 @@ msgstr "Suelta tu imagen aquí..."
 #: image_uploader_widget/templates/admin/widgets/image_uploader_widget.html:30
 msgid "Drop your image here or click to select one..."
 msgstr "Suelta tu imagen aquí o haz clic para seleccionar una..."
+
+#: image_uploader_widget/templates/image_uploader_widget/parts/preview.html
+msgid "Remove image"
+msgstr "Eliminar imagen"
+
+#: image_uploader_widget/templates/image_uploader_widget/parts/preview.html
+msgid "Preview image"
+msgstr "Ver imagen"

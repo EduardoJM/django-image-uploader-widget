@@ -36,3 +36,11 @@ msgstr "Solte sua imagem aqui..."
 #: image_uploader_widget/templates/admin/widgets/image_uploader_widget.html:30
 msgid "Drop your image here or click to select one..."
 msgstr "Solte sua imagem aqui ou clique para selecionar uma..."
+
+#: image_uploader_widget/templates/image_uploader_widget/parts/preview.html
+msgid "Remove image"
+msgstr "Remover imagem"
+
+#: image_uploader_widget/templates/image_uploader_widget/parts/preview.html
+msgid "Preview image"
+msgstr "Visualizar imagem"
