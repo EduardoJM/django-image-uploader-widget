@@ -17,6 +17,7 @@ class ImageUploaderArrayWidget(SplitArrayWidget):
     add_image_text = ""
     accept = "image/*"
     drop_error_text = ""
+    image_click_action = "replace"
 
     def get_drop_text(self):
         return self.drop_text
@@ -42,6 +43,9 @@ class ImageUploaderArrayWidget(SplitArrayWidget):
     def get_drop_error_text(self):
         return self.drop_error_text
 
+    def get_image_click_action(self):
+        return self.image_click_action
+
     def __init__(
         self,
         max_images=1000,
@@ -54,6 +58,7 @@ class ImageUploaderArrayWidget(SplitArrayWidget):
         accept="image/*",
         storage=None,
         drop_error_text="",
+        image_click_action="replace",
         **kwargs,
     ):
         self.max_images = max_images
@@ -66,6 +71,7 @@ class ImageUploaderArrayWidget(SplitArrayWidget):
         self.add_image_text = add_image_text
         self.accept = accept
         self.drop_error_text = drop_error_text
+        self.image_click_action = image_click_action
 
         widget = forms.ClearableFileInput()
         super().__init__(widget, 0, **kwargs)
@@ -123,6 +129,7 @@ class ImageUploaderArrayWidget(SplitArrayWidget):
                 "add_image_text": self.get_add_image_text(),
                 "accept": self.get_accept(),
                 "drop_error_text": self.get_drop_error_text(),
+                "image_click_action": self.get_image_click_action(),
             },
         }
 
