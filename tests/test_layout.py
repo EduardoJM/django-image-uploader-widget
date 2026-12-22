@@ -1,6 +1,6 @@
 from django.test import SimpleTestCase
 
-from demo.inline.models import InlineItem
+from demo.inline.models import GalleryImage
 from image_uploader_widget.admin import ImageUploaderInline
 from image_uploader_widget.postgres.widget import ImageUploaderArrayWidget
 from tests.test_inline_admin import build_formset
@@ -17,7 +17,7 @@ class LayoutTests(SimpleTestCase):
 
     def test_inline_passes_layout_to_formset(self):
         class GridInline(ImageUploaderInline):
-            model = InlineItem
+            model = GalleryImage
             layout = "grid"
 
         _, formset = build_formset(GridInline)

@@ -1,36 +1,39 @@
 from django.db import models
 
 
-class Inline(models.Model):
+class Gallery(models.Model):
     class Meta:
-        verbose_name = "(Inline) Default"
+        verbose_name = "Inline: gallery"
+        verbose_name_plural = "Inline: galleries"
 
 
-class InlineItem(models.Model):
-    parent = models.ForeignKey(Inline, related_name="items", on_delete=models.CASCADE)
+class GalleryImage(models.Model):
+    parent = models.ForeignKey(Gallery, related_name="items", on_delete=models.CASCADE)
     image = models.ImageField("Image")
 
 
-class OrderedInline(models.Model):
+class OrderedGallery(models.Model):
     class Meta:
-        verbose_name = "(Inline) Ordered"
+        verbose_name = "Inline: ordered gallery"
+        verbose_name_plural = "Inline: ordered galleries"
 
 
-class OrderedInlineItem(models.Model):
+class OrderedGalleryImage(models.Model):
     parent = models.ForeignKey(
-        OrderedInline, related_name="items", on_delete=models.CASCADE
+        OrderedGallery, related_name="items", on_delete=models.CASCADE
     )
     image = models.ImageField("Image", upload_to="admin_test")
     order = models.PositiveIntegerField("Order", default=1)
 
 
-class CustomInline(models.Model):
+class CustomizedGallery(models.Model):
     class Meta:
-        verbose_name = "(Inline) Custom"
+        verbose_name = "Inline: custom texts and icons"
+        verbose_name_plural = "Inline: custom texts and icons"
 
 
-class CustomInlineItem(models.Model):
+class CustomizedGalleryImage(models.Model):
     parent = models.ForeignKey(
-        CustomInline, related_name="items", on_delete=models.CASCADE
+        CustomizedGallery, related_name="items", on_delete=models.CASCADE
     )
     image = models.ImageField("Image")

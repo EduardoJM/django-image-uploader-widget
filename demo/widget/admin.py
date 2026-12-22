@@ -3,60 +3,58 @@ from django.contrib import admin
 from . import forms, models
 
 
-@admin.register(models.NonRequired)
-class NonRequiredAdmin(admin.ModelAdmin):
-    form = forms.TestForm
+@admin.register(models.OptionalImage, models.RequiredImage)
+class ImageAdmin(admin.ModelAdmin):
+    form = forms.ImageWidgetForm
 
 
-class NonRequiredStackedInlineItemAdmin(admin.StackedInline):
-    model = models.NonRequiredStackedInlineItem
-    form = forms.TestForm
+@admin.register(models.CustomizedImage)
+class CustomizedImageAdmin(admin.ModelAdmin):
+    form = forms.CustomizedImageForm
+
+
+# The widget inside regular Django inlines.
+
+
+class StackedOptionalImageInline(admin.StackedInline):
+    model = models.StackedOptionalImage
+    form = forms.ImageWidgetForm
     extra = 0
 
 
-@admin.register(models.NonRequiredStackedInline)
-class NonRequiredStackedInlineAdmin(admin.ModelAdmin):
-    inlines = [NonRequiredStackedInlineItemAdmin]
+@admin.register(models.StackedOptionalImages)
+class StackedOptionalImagesAdmin(admin.ModelAdmin):
+    inlines = [StackedOptionalImageInline]
 
 
-class NonRequiredTabularInlineItemAdmin(admin.TabularInline):
-    model = models.NonRequiredTabularInlineItem
-    form = forms.TestForm
+class TabularOptionalImageInline(admin.TabularInline):
+    model = models.TabularOptionalImage
+    form = forms.ImageWidgetForm
     extra = 0
 
 
-@admin.register(models.NonRequiredTabularInline)
-class TestNonRequiredTabularInlineAdmin(admin.ModelAdmin):
-    inlines = [NonRequiredTabularInlineItemAdmin]
+@admin.register(models.TabularOptionalImages)
+class TabularOptionalImagesAdmin(admin.ModelAdmin):
+    inlines = [TabularOptionalImageInline]
 
 
-@admin.register(models.Required)
-class RequiredAdmin(admin.ModelAdmin):
-    form = forms.TestForm
-
-
-class RequiredStackedInlineItemAdmin(admin.StackedInline):
-    model = models.RequiredStackedInlineItem
-    form = forms.TestForm
+class StackedRequiredImageInline(admin.StackedInline):
+    model = models.StackedRequiredImage
+    form = forms.ImageWidgetForm
     extra = 0
 
 
-@admin.register(models.RequiredStackedInline)
-class RequiredStackedInlineAdmin(admin.ModelAdmin):
-    inlines = [RequiredStackedInlineItemAdmin]
+@admin.register(models.StackedRequiredImages)
+class StackedRequiredImagesAdmin(admin.ModelAdmin):
+    inlines = [StackedRequiredImageInline]
 
 
-class RequiredTabularInlineItemAdmin(admin.TabularInline):
-    model = models.RequiredTabularInlineItem
-    form = forms.TestForm
+class TabularRequiredImageInline(admin.TabularInline):
+    model = models.TabularRequiredImage
+    form = forms.ImageWidgetForm
     extra = 0
 
 
-@admin.register(models.RequiredTabularInline)
-class RequiredTabularInlineAdmin(admin.ModelAdmin):
-    inlines = [RequiredTabularInlineItemAdmin]
-
-
-@admin.register(models.Custom)
-class CustomAdmin(admin.ModelAdmin):
-    form = forms.TestCustomForm
+@admin.register(models.TabularRequiredImages)
+class TabularRequiredImagesAdmin(admin.ModelAdmin):
+    inlines = [TabularRequiredImageInline]

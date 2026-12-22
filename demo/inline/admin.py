@@ -5,41 +5,41 @@ from image_uploader_widget.admin import ImageUploaderInline, OrderedImageUploade
 from . import models
 
 
-class InlineEditor(ImageUploaderInline):
-    model = models.InlineItem
+class GalleryImageInline(ImageUploaderInline):
+    model = models.GalleryImage
     max_num = 2
 
 
-@admin.register(models.Inline)
-class InlineAdmin(admin.ModelAdmin):
-    inlines = [InlineEditor]
+@admin.register(models.Gallery)
+class GalleryAdmin(admin.ModelAdmin):
+    inlines = [GalleryImageInline]
 
 
-class OrderedInlineEditor(OrderedImageUploaderInline):
-    model = models.OrderedInlineItem
+class OrderedGalleryImageInline(OrderedImageUploaderInline):
+    model = models.OrderedGalleryImage
 
 
-@admin.register(models.OrderedInline)
-class OrderedInlineAdmin(admin.ModelAdmin):
-    inlines = [OrderedInlineEditor]
+@admin.register(models.OrderedGallery)
+class OrderedGalleryAdmin(admin.ModelAdmin):
+    inlines = [OrderedGalleryImageInline]
 
 
-class CustomInlineEditor(ImageUploaderInline):
-    model = models.CustomInlineItem
+class CustomizedGalleryImageInline(ImageUploaderInline):
+    model = models.CustomizedGalleryImage
     add_image_text = "add_image_text"
     drop_text = "drop_text"
     empty_text = "empty_text"
 
-    def get_empty_icon(self):
+    def get_empty_icon(self, request):
         return "empty_icon"
 
-    def get_add_icon(self):
+    def get_add_icon(self, request):
         return "add_icon"
 
-    def get_drop_icon(self):
+    def get_drop_icon(self, request):
         return "drop_icon"
 
 
-@admin.register(models.CustomInline)
-class CustomInlineAdmin(admin.ModelAdmin):
-    inlines = [CustomInlineEditor]
+@admin.register(models.CustomizedGallery)
+class CustomizedGalleryAdmin(admin.ModelAdmin):
+    inlines = [CustomizedGalleryImageInline]

@@ -1,12 +1,12 @@
-from demo.widget.forms import TestForm
-from demo.widget.models import NonRequired, Required
+from demo.widget.forms import ImageWidgetForm
+from demo.widget.models import OptionalImage, RequiredImage
 
 
-class RequiredForm(TestForm):
-    class Meta(TestForm.Meta):
-        model = Required
+class RequiredImageForm(ImageWidgetForm):
+    class Meta(ImageWidgetForm.Meta):
+        model = RequiredImage
 
 
-class NonRequiredForm(TestForm):
-    class Meta(TestForm.Meta):
-        model = NonRequired
+class OptionalImageForm(ImageWidgetForm):
+    class Meta(ImageWidgetForm.Meta):
+        model = OptionalImage
