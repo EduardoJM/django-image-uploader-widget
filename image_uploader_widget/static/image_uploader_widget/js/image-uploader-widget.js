@@ -117,8 +117,14 @@
     const previewItem = target.closest('.iuw-image-preview');
     if (previewItem) {
       const root = target.closest('.iuw-root');
-      const fileInput = root.querySelector('input[type="file"]');
-      fileInput.click();
+      const action = root.dataset.imageClick;
+      if (action === 'preview') {
+        return handlePreviewImage(previewItem);
+      }
+      if (action === 'none') {
+        return;
+      }
+      root.querySelector('input[type="file"]').click();
     }
   });
 

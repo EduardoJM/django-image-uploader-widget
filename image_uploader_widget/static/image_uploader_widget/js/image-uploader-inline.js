@@ -264,8 +264,14 @@
 
     const inlineRelated = target.closest('.inline-related');
     if (inlineRelated) {
-      const fileInput = inlineRelated.querySelector('input[type="file"]');
-      fileInput.click();
+      const action = root.dataset.imageClick;
+      if (action === 'preview') {
+        return handlePreviewImage(inlineRelated);
+      }
+      if (action === 'none') {
+        return;
+      }
+      inlineRelated.querySelector('input[type="file"]').click();
     }
   });
 
