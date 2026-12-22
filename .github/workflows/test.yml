@@ -26,7 +26,7 @@ jobs:
           - python: "3.12"
             django: "6.0"
           - python: "3.14"
-            django: "6.0"
+            django: "6.1"
     name: test (python ${{ matrix.python }}, django ${{ matrix.django }})
     steps:
       - uses: actions/checkout@v7
