@@ -1,7 +1,7 @@
 [project]
 requires-python = ">= 3.10"
 name = 'django-image-uploader-widget'
-version = '1.1.1'
+version = '2.0.0'
 description = 'Simple Image Uploader Widget for Django-Admin'
 dependencies = ['django>=5.2', 'Pillow']
 authors = [{ name = "Eduardo Oliveira", email = "eduardo_y05@outlook.com" }]
