@@ -26,10 +26,14 @@ class ImageListField(ArrayField):
     ):
         self.max_length = max_length or 150
         self.storage = storage or default_storage
+        if callable(self.storage):
+            # Keep the callable so deconstruct() can reference it, like FileField.
+            self._storage_callable = self.storage
+            self.storage = self.storage()
         self.upload_to = upload_to or ""
         self.max_images = max_images
         kwargs["base_field"] = ImageField(
-            max_length=self.max_length, upload_to=upload_to
+            max_length=self.max_length, upload_to=upload_to, storage=storage
         )
         super().__init__(
             *args,
@@ -47,6 +51,8 @@ class ImageListField(ArrayField):
                 "upload_to": self.upload_to,
             }
         )
+        if self.storage is not default_storage:
+            kwargs["storage"] = getattr(self, "_storage_callable", self.storage)
         return name, path, args, kwargs
 
     def generate_filename(self, instance, filename):
@@ -103,5 +109,6 @@ class ImageListField(ArrayField):
                 "max_length": self.base_field.max_length,
                 **kwargs,
                 "max_images": self.max_images,
+                "storage": self.storage,
             }
         )

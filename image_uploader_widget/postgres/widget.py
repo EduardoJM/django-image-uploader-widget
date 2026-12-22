@@ -33,9 +33,11 @@ class ImageUploaderArrayWidget(SplitArrayWidget):
         empty_text="",
         empty_icon="",
         drop_icon="",
+        storage=None,
         **kwargs,
     ):
         self.max_images = max_images
+        self.storage = storage or default_storage
         self.drop_text = drop_text
         self.empty_text = empty_text
         self.empty_icon = empty_icon
@@ -47,7 +49,7 @@ class ImageUploaderArrayWidget(SplitArrayWidget):
     def _get_image(self, path):
         if isinstance(path, UploadedFile):
             return None
-        return default_storage.url(path)
+        return self.storage.url(path)
 
     def get_files_from_value(self, value: Any) -> List[str]:
         return [self._get_image(name) for name in value]
