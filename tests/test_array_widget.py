@@ -27,6 +27,21 @@ class ValueFromDatadictTests(SimpleTestCase):
         data = {"photos-TOTAL_FORMS": "abc"}
         self.assertEqual(self.widget.value_from_datadict(data, {}, "photos"), [])
 
+    def test_huge_total_forms_is_capped(self):
+        class CountingDict(dict):
+            calls = 0
+
+            def get(self, *args):
+                CountingDict.calls += 1
+                return super().get(*args)
+
+        data = CountingDict(
+            {"photos-TOTAL_FORMS": "1000000000", "photos-0-RAW": "a.png"}
+        )
+        result = self.widget.value_from_datadict(data, {}, "photos")
+        self.assertEqual(result, ["a.png"])
+        self.assertLess(CountingDict.calls, 20)
+
 
 class GetContextTests(SimpleTestCase):
     def setUp(self):
