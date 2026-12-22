@@ -5,6 +5,12 @@ on:
     branches:
       - main
 
+# pull_request_target runs with repository secrets and write access even for
+# pull requests from forks. Never check out, build or run code from the pull
+# request in this workflow: it could exfiltrate AUTOMERGE_TOKEN.
+permissions:
+  contents: read
+
 jobs:
   auto-merge:
     runs-on: ubuntu-latest

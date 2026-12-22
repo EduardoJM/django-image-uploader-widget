@@ -8,6 +8,7 @@ on:
       - image_uploader_widget/**
       - tests/**
       - demo/**
+      - .github/workflows/**
   push:
     branches:
       - main
@@ -16,7 +17,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
 
       - name: Set up Python
         uses: actions/setup-python@v5
