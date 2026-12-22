@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-    <img alt="Supported Python Versions" src="https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue" />
-    <img alt="Supported Django Versions" src="https://img.shields.io/badge/Django-4.2%20|%205.1%20|%205.2-blue" />
+    <img alt="Supported Python Versions" src="https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue" />
+    <img alt="Supported Django Versions" src="https://img.shields.io/badge/Django-5.2%20|%206.0-blue" />
     <img alt="PyPI - Version" src="https://img.shields.io/pypi/v/django-image-uploader-widget" />
     <img alt="GitHub License" src="https://img.shields.io/github/license/inventare/django-image-uploader-widget" />
     <img alt="PyPI - Downloads" src="https://img.shields.io/pypi/dm/django-image-uploader-widget" />
@@ -20,7 +20,8 @@
 ## Requirements
 
 - Python 3.10+
-- Django 4.2+
+- Django 5.2+
+- Django 4.2,5.1 (uses `django-image-uploader-widget<=1.1.1`)
 - Django 3.2,4.0,4.1 (uses `django-image-uploader-widget<=0.7.1`)
 
 ## Features
@@ -42,7 +43,7 @@ Install from PyPI:
 pip install django-image-uploader-widget
 ```
 
-> On the `1.0.0` release of this package we droped the support for `Django 3.2`, `Django 4.0` and `Django 4.1`. We, currently, maintain the support for `Django 4.2` (LTS), `Django 5.1` and `Django 5.2` (LTS). Then, if you are using `Django 3.2`, `4.0` or `4.1`, installs `0.7.1` version:
+> On the `1.0.0` release of this package we droped the support for `Django 3.2`, `Django 4.0` and `Django 4.1`. We, currently, maintain the support for `Django 5.2` (LTS) and `Django 6.0`. `Django 4.2` and `Django 5.1` are supported up to the `1.1.1` release. Then, if you are using `Django 3.2`, `4.0` or `4.1`, installs `0.7.1` version:
 >
 > ```bash
 > pip install django-image-uploader-widget==0.7.1
