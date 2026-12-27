@@ -13,6 +13,8 @@
 - `ImageListField`: saving an instance whose value is `None` stores `NULL` instead of raising `TypeError` ([#297](https://github.com/EduardoJM/django-image-uploader-widget/issues/297), [#324](https://github.com/EduardoJM/django-image-uploader-widget/issues/324)).
 - `ImageListField`: a submitted row without a file and a path is skipped instead of causing a server error ([#299](https://github.com/EduardoJM/django-image-uploader-widget/issues/299), [#324](https://github.com/EduardoJM/django-image-uploader-widget/issues/324)).
 - `ImageListField`: a disabled form field accepts `None` as its initial value ([#300](https://github.com/EduardoJM/django-image-uploader-widget/issues/300), [#324](https://github.com/EduardoJM/django-image-uploader-widget/issues/324)).
+- `ImageListField`: unchanged images are no longer reported as changed, for example in the admin history ([#301](https://github.com/EduardoJM/django-image-uploader-widget/issues/301)).
+- `ImageListField`: a form for a field with a callable default, such as `default=list`, no longer renders a hidden `initial-` input, and a request without it no longer causes a server error ([#301](https://github.com/EduardoJM/django-image-uploader-widget/issues/301)).
 
 Projects that override the `inline_image_uploader.html` template need to update their copy to get the inline admin fixes.
 
