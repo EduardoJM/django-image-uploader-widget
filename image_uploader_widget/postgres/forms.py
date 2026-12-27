@@ -68,6 +68,17 @@ class ImageListFormField(forms.Field):
         self.run_validators(cleaned_data)
         return cleaned_data
 
+    def bound_data(self, data, initial):
+        # Used to render the submitted form again. Paths come from a client-side
+        # hidden input: only keep the initial ones, so the widget does not
+        # expose the storage URL of arbitrary files.
+        if self.disabled:
+            return initial
+        allowed = {getattr(item, "name", item) for item in initial or []}
+        return [
+            item for item in data or [] if not isinstance(item, str) or item in allowed
+        ]
+
     def has_changed(self, initial, data):
         try:
             data = self.to_python(data)
