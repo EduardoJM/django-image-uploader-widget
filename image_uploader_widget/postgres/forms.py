@@ -82,11 +82,8 @@ class ImageListFormField(forms.Field):
         ]
 
     def has_changed(self, initial, data):
-        try:
-            data = self.to_python(data)
-        except ValidationError:
-            pass
-        else:
-            if initial in self.empty_values and data in self.empty_values:
-                return False
-        return super().has_changed(initial, data)
+        if self.disabled:
+            return False
+        # Unknown paths are ignored when saving, so they are not a change.
+        data = self.bound_data(data, initial)
+        return data != [getattr(item, "name", item) for item in initial or []]

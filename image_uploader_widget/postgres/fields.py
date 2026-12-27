@@ -115,6 +115,9 @@ class ImageListField(ArrayField):
                 # self.max_length is reset to None by Field.__init__; the base
                 # field holds the configured file name length.
                 "max_length": self.base_field.max_length,
+                # Set by Django for callable defaults (default=list): a list of
+                # images cannot be read back from a single hidden input.
+                "show_hidden_initial": False,
                 **kwargs,
                 "max_images": self.max_images,
                 "storage": self.storage,
