@@ -7,6 +7,8 @@ on:
     paths:
       - image_uploader_widget/**
       - tests/**
+      - tests_postgres/**
+      - demo/**
 
 jobs:
   lint:
@@ -14,3 +16,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: psf/black@stable
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: 3.11
+      - name: Check import order
+        run: |
+          pip install isort==5.13.2
+          isort --check-only --diff .
