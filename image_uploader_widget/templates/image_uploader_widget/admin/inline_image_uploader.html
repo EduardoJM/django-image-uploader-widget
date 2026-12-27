@@ -1,4 +1,4 @@
-{% load i18n admin_urls static %}
+{% load i18n admin_urls static image_uploader_widget %}
 
 <div
   class="iuw-inline-admin-formset inline-group"
@@ -24,14 +24,24 @@
     <div class="previews">
       {% for inline_admin_form in inline_admin_formset %}
         <div
-          class="inline-related{% if inline_admin_form.original or inline_admin_form.show_url %} has_original{% endif %}{% if forloop.last and inline_admin_formset.has_add_permission %} empty-form last-related{% endif %}" id="{{ inline_admin_formset.formset.prefix }}-{% if not forloop.last %}{{ forloop.counter0 }}{% else %}empty{% endif %}"
+          class="inline-related{% if inline_admin_form.original or inline_admin_form.show_url %} has_original{% endif %}{% if forloop.last and inline_admin_formset.has_add_permission %} empty-form last-related{% endif %}" id="{{ inline_admin_formset.formset.prefix }}-{% if forloop.last and inline_admin_formset.has_add_permission %}empty{% else %}{{ forloop.counter0 }}{% endif %}"
           {% if inline_admin_formset.formset.can_delete and inline_admin_formset.has_delete_permission and inline_admin_form.original %} data-candelete="true"{% endif %}
         >
           {% for fieldset in inline_admin_form %}
             {% for line in fieldset %}
               {% for field in line %}
 
-                {{ field.field }}
+                {% if field.is_readonly %}
+                  {% with url=field|readonly_image_url %}
+                    {% if url and inline_admin_formset.formset.can_delete and inline_admin_formset.has_delete_permission %}
+                      {% include 'image_uploader_widget/parts/preview.html' with can_preview=True required=False %}
+                    {% elif url %}
+                      {% include 'image_uploader_widget/parts/preview.html' with can_preview=True required=True %}
+                    {% endif %}
+                  {% endwith %}
+                {% else %}
+                  {{ field.field }}
+                {% endif %}
 
               {% endfor %}
             {% endfor %}
@@ -48,10 +58,24 @@
           {% if inline_admin_form.fk_field %}
             {{ inline_admin_form.fk_field.field }}
           {% endif %}
+
+          {% if inline_admin_form.form.errors %}
+            <div class="iuw-errors" role="alert">
+              {{ inline_admin_form.form.non_field_errors }}
+              {% for fieldset in inline_admin_form %}
+                {% for line in fieldset %}
+                  {% for field in line %}
+                    {% if not field.is_readonly %}{{ field.errors }}{% endif %}
+                  {% endfor %}
+                {% endfor %}
+              {% endfor %}
+            </div>
+          {% endif %}
         </div>
       {% endfor %}
     </div>
 
+    {% if inline_admin_formset.has_add_permission %}
     <div class="iuw-add-image-btn visible-by-number">
       {% if inline_admin_formset.formset.add_icon %}
         {{ inline_admin_formset.formset.add_icon|safe }}
@@ -108,5 +132,6 @@
       multiple
       style="display: none;"
     />
+    {% endif %}
   </div>
 </div>

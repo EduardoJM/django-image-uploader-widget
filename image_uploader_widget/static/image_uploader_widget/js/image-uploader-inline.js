@@ -39,12 +39,25 @@
     return inlineGroup.getAttribute('data-prefix');
   }
 
-  function updateOrderFields(root) {
-    const inlineGroup = root.closest('.inline-group');
-    const orderField = inlineGroup.getAttribute('data-order-field');
+  // Rows the user cannot change have no order input: they cannot be reordered.
+  function canReorder(root) {
+    const orderField = root.closest('.inline-group').getAttribute('data-order-field');
     if (!orderField) {
+      return false;
+    }
+    return Array
+      .from(root.querySelectorAll('.inline-related:not(.empty-form)'))
+      .every(function(item) {
+        return item.querySelector('input[name$="' + orderField + '"]');
+      });
+  }
+
+  function updateOrderFields(root) {
+    if (!canReorder(root)) {
       return;
     }
+    const inlineGroup = root.closest('.inline-group');
+    const orderField = inlineGroup.getAttribute('data-order-field');
     const template = root.querySelector('.inline-related.empty-form');
 
     const orderSelector = 'input[name$="' + orderField + '"]';
@@ -90,7 +103,11 @@
     const maxCount = maxNumForms.value === '' ? Number.MAX_SAFE_INTEGER : parseInt(maxNumForms.value, 10)
 
     totalForms.value = index.toString();
-    root.querySelector('.iuw-add-image-btn').classList.toggle('visible-by-number', maxCount - activeCount > 0);
+    // Not rendered when the user has no add permission.
+    const addButton = root.querySelector('.iuw-add-image-btn');
+    if (addButton) {
+      addButton.classList.toggle('visible-by-number', maxCount - activeCount > 0);
+    }
 
     updateEmptyState(root);
     updateOrderFields(root);
@@ -138,7 +155,8 @@
     }
     const orderSelector = 'input[name$="' + orderField + '"]';
     const inputs = inlineGroup.querySelectorAll(orderSelector)
-    let order = 1;
+    // Read-only rows have no order input: start after them.
+    let order = root.querySelectorAll('.inline-related:not(.empty-form)').length;
     for (const input of inputs) {
       if (parseInt(input.value, 10) >= order) {
         order = parseInt(input.value, 10) + 1;
@@ -207,7 +225,14 @@
     }
 
     const [file] = fileInput.files;
-    const imgTag = inlineRelated.querySelector('img');
+    let imgTag = inlineRelated.querySelector('img');
+    if (!imgTag) {
+      // Rows rendered again with errors have no preview.
+      imgTag = document.createElement('img');
+      inlineRelated.appendChild(imgTag);
+    }
+    const errors = inlineRelated.querySelector('.iuw-errors');
+    if (errors) { errors.remove(); }
     setPreviewFile(imgTag, file);
   });
 
@@ -265,13 +290,15 @@
     const inlineRelated = target.closest('.inline-related');
     if (inlineRelated) {
       const action = root.dataset.imageClick;
-      if (action === 'preview') {
-        return handlePreviewImage(inlineRelated);
-      }
+      const fileInput = inlineRelated.querySelector('input[type="file"]');
       if (action === 'none') {
         return;
       }
-      inlineRelated.querySelector('input[type="file"]').click();
+      // Read-only images have no file input to open.
+      if (action === 'preview' || !fileInput) {
+        return handlePreviewImage(inlineRelated);
+      }
+      fileInput.click();
     }
   });
 
@@ -280,6 +307,7 @@
   function getDropRoot(evt) {
     const root = evt.target.closest && evt.target.closest('.iuw-inline-root');
     if (!root || root.classList.contains('dragging')) { return null; }
+    if (!root.querySelector('.iuw-add-image-btn')) { return null; }
     return root;
   }
 
@@ -298,7 +326,7 @@
 
   document.addEventListener('dragover', function(evt) {
     const root = evt.target.closest('.iuw-inline-root');
-    if (!root) { return; }
+    if (!root || !root.querySelector('.iuw-add-image-btn')) { return; }
 
     evt.preventDefault();
   });
@@ -357,10 +385,9 @@
     const items = Array.from(doc.querySelectorAll('.iuw-inline-root .previews'));
     for (const item of items) {
       const root = item.closest('.iuw-inline-root');
-      const inlineGroup = root.closest('.inline-group');
       updateAllIndexes(root);
 
-      if (!inlineGroup.getAttribute('data-order-field')) {
+      if (!canReorder(root)) {
         continue;
       }
 
