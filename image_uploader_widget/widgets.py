@@ -69,6 +69,7 @@ class ImageUploaderWidget(widgets.ClearableFileInput):
         return forms.Media(
             js=(
                 "image_uploader_widget/js/image-uploader-modal.js",
+                "image_uploader_widget/js/image-uploader-files.js",
                 "image_uploader_widget/js/image-uploader-widget.js",
             ),
             css={

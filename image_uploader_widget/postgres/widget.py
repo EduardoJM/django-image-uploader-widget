@@ -174,6 +174,7 @@ class ImageUploaderArrayWidget(SplitArrayWidget):
             js=(
                 "image_uploader_widget/js/vendor/sortable.min.js",
                 "image_uploader_widget/js/image-uploader-modal.js",
+                "image_uploader_widget/js/image-uploader-files.js",
                 "image_uploader_widget/js/image-uploader-inline.js",
             ),
             css={
