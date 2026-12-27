@@ -42,6 +42,7 @@ docs = [
 [project.urls]
 homepage = "https://github.com/EduardoJM/django-image-uploader-widget"
 documentation = "https://software.oliveiraedu.com.br/django-image-uploader-widget/"
+changelog = "https://github.com/EduardoJM/django-image-uploader-widget/blob/main/CHANGELOG.md"
 
 [build-system]
 requires = ["setuptools", "build"]
