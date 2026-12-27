@@ -28,6 +28,8 @@ class ImageListFormField(forms.Field):
         return [self.base_field.to_python(item) for item in value]
 
     def clean(self, value):
+        # Disabled fields are cleaned with their initial value, which may be None.
+        value = value or []
         cleaned_data = []
         errors = []
 

@@ -159,7 +159,7 @@ class ImageUploaderArrayWidget(SplitArrayWidget):
 
             if image_file:
                 result = [*result, image_file]
-            else:
+            elif image_raw:
                 result = [*result, image_raw]
 
         return result

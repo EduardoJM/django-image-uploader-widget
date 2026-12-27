@@ -26,3 +26,7 @@ class PreSaveTests(SimpleTestCase):
         self.assertEqual(value[0], "admin_test/a.png")
         self.assertRegex(value[1], r"^admin_test/new.*\.png$")
         self.assertEqual(instance.images, value)
+
+    def test_none_is_kept(self):
+        field = Album._meta.get_field("images")
+        self.assertIsNone(field.pre_save(Album(images=None), add=True))

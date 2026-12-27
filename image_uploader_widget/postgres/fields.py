@@ -81,6 +81,8 @@ class ImageListField(ArrayField):
 
     def pre_save(self, model_instance, add):
         value = super().pre_save(model_instance, add)
+        if value is None:
+            return None
         value = [self._get_file(model_instance, item) for item in value]
 
         for file in value:

@@ -27,6 +27,15 @@ class ValueFromDatadictTests(SimpleTestCase):
         data = {"photos-TOTAL_FORMS": "abc"}
         self.assertEqual(self.widget.value_from_datadict(data, {}, "photos"), [])
 
+    def test_rows_without_file_and_path_are_skipped(self):
+        data = {
+            "csrfmiddlewaretoken": "token",
+            "photos-TOTAL_FORMS": "3",
+            "photos-1-RAW": "",
+            "photos-2-RAW": "a.png",
+        }
+        self.assertEqual(self.widget.value_from_datadict(data, {}, "photos"), ["a.png"])
+
     def test_huge_total_forms_is_capped(self):
         class CountingDict(dict):
             calls = 0
