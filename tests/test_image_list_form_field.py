@@ -1,3 +1,4 @@
+from django import forms
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase
@@ -49,3 +50,11 @@ class ImageListFormFieldTests(SimpleTestCase):
         with self.assertRaises(ValidationError) as ctx:
             field.clean(["a.png", "b.png", "c.png"])
         self.assertEqual(ctx.exception.code, "max_images")
+
+    def test_disabled_field_accepts_none(self):
+        class DisabledForm(forms.Form):
+            images = ImageListFormField(base_field=None, required=False, disabled=True)
+
+        form = DisabledForm({}, initial={"images": None})
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["images"], [])

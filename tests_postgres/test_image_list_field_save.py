@@ -40,3 +40,8 @@ class DatabaseSaveTests(TestCase):
         album.refresh_from_db()
         self.assertEqual(len(album.images), 1)
         self.assertRegex(album.images[0], r"^admin_test/new.*\.png$")
+
+    def test_none_is_stored_as_null(self):
+        album = Album.objects.create()
+        album.refresh_from_db()
+        self.assertIsNone(album.images)
