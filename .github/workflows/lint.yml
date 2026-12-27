@@ -7,6 +7,10 @@ on:
     paths:
       - image_uploader_widget/**
       - tests/**
+      - tests_postgres/**
+      - demo/**
+      - .github/workflows/lint.yml
+      - pyproject.toml
 
 jobs:
   lint:
@@ -14,3 +18,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: psf/black@stable
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install isort
+        run: pip install isort
+      - name: Check import order with isort
+        run: isort --check --diff image_uploader_widget tests tests_postgres demo
