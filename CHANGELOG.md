@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [2.0.2](https://github.com/EduardoJM/django-image-uploader-widget/releases/tag/2.0.2) (2026-12-27)
 
 ### Fixes
 
@@ -10,15 +10,18 @@
 - Ordered inline: images can only be reordered when the user can change all of them, and new images are placed after the read-only ones ([#325](https://github.com/EduardoJM/django-image-uploader-widget/issues/325)).
 - Inline admin: removing an image from a model with an optional image field deletes the object, instead of keeping it with an empty image ([#327](https://github.com/EduardoJM/django-image-uploader-widget/issues/327), [#328](https://github.com/EduardoJM/django-image-uploader-widget/issues/328)).
 - Inline admin: the remove button is hidden on saved images that cannot be deleted. Users who can change but not delete can no longer empty an optional image with it ([#326](https://github.com/EduardoJM/django-image-uploader-widget/issues/326), [#328](https://github.com/EduardoJM/django-image-uploader-widget/issues/328)).
-- Inline admin and array widget: dropped files are checked against `accept`, instead of only being images ([#302](https://github.com/EduardoJM/django-image-uploader-widget/issues/302)).
-- `ImageUploaderWidget`: clicks on the buttons of an inline in the same page no longer cause JavaScript errors ([#303](https://github.com/EduardoJM/django-image-uploader-widget/issues/303)).
+- Inline admin and array widget: dropped files are checked against `accept`, instead of only being images ([#302](https://github.com/EduardoJM/django-image-uploader-widget/issues/302), [#331](https://github.com/EduardoJM/django-image-uploader-widget/issues/331)).
+- `ImageUploaderWidget`: clicks on the buttons of an inline in the same page no longer cause JavaScript errors ([#303](https://github.com/EduardoJM/django-image-uploader-widget/issues/303), [#331](https://github.com/EduardoJM/django-image-uploader-widget/issues/331)).
 - `ImageListField`: saving an instance whose value is `None` stores `NULL` instead of raising `TypeError` ([#297](https://github.com/EduardoJM/django-image-uploader-widget/issues/297), [#324](https://github.com/EduardoJM/django-image-uploader-widget/issues/324)).
 - `ImageListField`: a submitted row without a file and a path is skipped instead of causing a server error ([#299](https://github.com/EduardoJM/django-image-uploader-widget/issues/299), [#324](https://github.com/EduardoJM/django-image-uploader-widget/issues/324)).
 - `ImageListField`: a disabled form field accepts `None` as its initial value ([#300](https://github.com/EduardoJM/django-image-uploader-widget/issues/300), [#324](https://github.com/EduardoJM/django-image-uploader-widget/issues/324)).
-- `ImageListField`: unchanged images are no longer reported as changed, for example in the admin history ([#301](https://github.com/EduardoJM/django-image-uploader-widget/issues/301)).
-- `ImageListField`: a form for a field with a callable default, such as `default=list`, no longer renders a hidden `initial-` input, and a request without it no longer causes a server error ([#301](https://github.com/EduardoJM/django-image-uploader-widget/issues/301)).
+- `ImageListField`: unchanged images are no longer reported as changed, for example in the admin history ([#301](https://github.com/EduardoJM/django-image-uploader-widget/issues/301), [#330](https://github.com/EduardoJM/django-image-uploader-widget/issues/330)).
+- `ImageListField`: a form for a field with a callable default, such as `default=list`, no longer renders a hidden `initial-` input, and a request without it no longer causes a server error ([#301](https://github.com/EduardoJM/django-image-uploader-widget/issues/301), [#330](https://github.com/EduardoJM/django-image-uploader-widget/issues/330)).
 
-Projects that override the `inline_image_uploader.html` template need to update their copy to get the inline admin fixes.
+### Upgrade notes
+
+- Projects that override the `inline_image_uploader.html` template need to update their copy to get the inline admin fixes.
+- Projects that load the scripts by hand, instead of using `{{ form.media }}` or the admin, need to add `image-uploader-files.js` before the other scripts of the package.
 
 ## [2.0.1](https://github.com/EduardoJM/django-image-uploader-widget/releases/tag/2.0.1) (2026-12-27)
 
