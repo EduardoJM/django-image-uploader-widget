@@ -181,8 +181,9 @@
     if (!files.length) {
       return;
     }
+    const acceptInput = root.querySelector('.temp_file');
     const images = Array.from(files).filter(function(file) {
-      return file.type.startsWith('image/');
+      return IUWFiles.accepts(acceptInput, file);
     });
     if (!images.length) {
       showDropError(root);

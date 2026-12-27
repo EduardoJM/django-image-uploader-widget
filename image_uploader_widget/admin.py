@@ -86,6 +86,7 @@ class ImageUploaderInline(admin.StackedInline):
         return forms.Media(
             js=(
                 "image_uploader_widget/js/image-uploader-modal.js",
+                "image_uploader_widget/js/image-uploader-files.js",
                 "image_uploader_widget/js/image-uploader-inline.js",
             ),
             css={"screen": ("image_uploader_widget/css/image-uploader-inline.css",)},
@@ -115,6 +116,7 @@ class OrderedImageUploaderInline(ImageUploaderInline):
             js=(
                 "image_uploader_widget/js/vendor/sortable.min.js",
                 "image_uploader_widget/js/image-uploader-modal.js",
+                "image_uploader_widget/js/image-uploader-files.js",
                 "image_uploader_widget/js/image-uploader-inline.js",
             ),
             css={"screen": ("image_uploader_widget/css/image-uploader-inline.css",)},

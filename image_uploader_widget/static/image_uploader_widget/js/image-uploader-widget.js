@@ -72,20 +72,6 @@
     root.dropErrorTimer = setTimeout(function() { message.hidden = true; }, 3000);
   }
 
-  function acceptsFile(input, file) {
-    const rules = (input.getAttribute('accept') || 'image/*')
-      .split(',')
-      .map(function(rule) { return rule.trim().toLowerCase(); })
-      .filter(Boolean);
-    const name = file.name.toLowerCase();
-    const type = (file.type || '').toLowerCase();
-    return rules.some(function(rule) {
-      if (rule.startsWith('.')) { return name.endsWith(rule); }
-      if (rule.endsWith('/*')) { return type.startsWith(rule.slice(0, -1)); }
-      return type === rule;
-    });
-  }
-
   function handleRemoveImage(root) {
     const checkbox = root.querySelector('input[type="checkbox"]');
     if (checkbox) {
@@ -123,6 +109,10 @@
 
   document.addEventListener('click', function(evt) {
     const { target } = evt;
+    // The inline uploader uses the same class names and has its own listener.
+    const root = target.closest('.iuw-root');
+    if (!root) { return; }
+
     const emptyMarker = target.closest('.iuw-empty');
     if (emptyMarker) {
       return handleEmptyMarkerClick(emptyMarker);
@@ -130,7 +120,7 @@
 
     const deleteButton = target.closest('.iuw-delete-icon');
     if (deleteButton) {
-      return handleRemoveImage(target.closest('.iuw-root'));
+      return handleRemoveImage(root);
     }
 
     const previewButton = target.closest('.iuw-preview-icon');
@@ -140,7 +130,6 @@
 
     const previewItem = target.closest('.iuw-image-preview');
     if (previewItem) {
-      const root = target.closest('.iuw-root');
       const action = root.dataset.imageClick;
       if (action === 'preview') {
         return handlePreviewImage(previewItem);
@@ -198,7 +187,7 @@
     // preview and the submitted file are the same.
     const fileInput = root.querySelector('input[type="file"]');
     const file = Array.from(evt.dataTransfer.files).find(function(item) {
-      return acceptsFile(fileInput, item);
+      return IUWFiles.accepts(fileInput, item);
     });
     if (!file) {
       if (evt.dataTransfer.files.length) { showDropError(root); }
