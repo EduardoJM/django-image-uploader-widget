@@ -159,6 +159,10 @@ See the [documentation](https://software.oliveiraedu.com.br/django-image-uploade
 
 All the documentation of basic and advanced usage of this package is disponible at [documentation](https://software.oliveiraedu.com.br/django-image-uploader-widget/).
 
+## Changelog
+
+See the [changelog](https://github.com/EduardoJM/django-image-uploader-widget/blob/main/CHANGELOG.md) for the changes in each version.
+
 ## Preview
 
 ![Widget with Image in Dark Theme](https://raw.githubusercontent.com/inventare/django-image-uploader-widget/main/docs/_images/widget_image_dark.png#gh-dark-mode-only)![Widget with Image in Light Theme](https://raw.githubusercontent.com/inventare/django-image-uploader-widget/main/docs/_images/widget_image.png#gh-light-mode-only)
