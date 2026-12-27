@@ -250,9 +250,12 @@
     const root = previewItem.closest('.iuw-inline-root');
 
     if (previewItem.classList.contains('has_original')) {
+      // Optional images also have a clear checkbox: select DELETE by name. It
+      // is not rendered when the image cannot be deleted.
+      const deleteInput = previewItem.querySelector('input[type=checkbox][name$="-DELETE"]');
+      if (!deleteInput) { return; }
       previewItem.classList.add('deleted');
-      const checkboxInput = previewItem.querySelector('input[type=checkbox]');
-      checkboxInput.checked = true;
+      deleteInput.checked = true;
     } else {
       releasePreview(previewItem.querySelector('img'));
       previewItem.parentElement.removeChild(previewItem);

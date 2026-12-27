@@ -288,6 +288,14 @@ html[data-theme="dark"] {
   top: 32px;
   border-radius: 0;
 }
+/* saved images that cannot be deleted: only the preview button is left */
+.iuw-inline-root .inline-related.has_original:not([data-candelete]) .iuw-delete-icon {
+  display: none;
+}
+.iuw-inline-root .inline-related.has_original:not([data-candelete]) .iuw-preview-icon {
+  top: 0;
+  border-radius: 0 5px 0 0;
+}
 .iuw-inline-root .inline-related.empty-form {
   display: none;
 }
