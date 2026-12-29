@@ -17,6 +17,16 @@ def tearDownModule():
 
 @override_settings(MEDIA_ROOT=MEDIA_ROOT)
 class DatabaseSaveTests(TestCase):
+    def test_image_name_and_url_after_save_and_reload(self):
+        album = Album.objects.create(images=[upload()])
+        name = str(album.images[0])
+        storage = Album._meta.get_field("images").storage
+        self.assertEqual(album.images[0].url, storage.url(name))
+        album.refresh_from_db()
+        self.assertEqual(album.images, [name])
+        self.assertEqual(album.images[0].name, name)
+        self.assertEqual(album.images[0].url, storage.url(name))
+
     def test_upload_is_stored_as_path(self):
         album = Album.objects.create(images=[upload()])
         album.refresh_from_db()
