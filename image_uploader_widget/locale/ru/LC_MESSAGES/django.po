@@ -15,6 +15,11 @@ msgstr ""
 msgid "Item %(name)s in the array did not validate:"
 msgstr "Элемент %(name)s в массиве не прошёл проверку:"
 
+#: image_uploader_widget/postgres/forms.py:14
+#, python-format
+msgid "Ensure this field has no more than %(max)s images."
+msgstr "Максимальное количество изображений: %(max)s."
+
 #: image_uploader_widget/templates/admin/edit_inline/image_uploader.html:48
 #: image_uploader_widget/templates/postgres/widgets/image_array.html:102
 msgid "Add image"
@@ -49,3 +54,11 @@ msgstr "Просмотреть изображение"
 #: image_uploader_widget/templates/image_uploader_widget/widget/image_uploader_widget.html
 msgid "Unsupported file type."
 msgstr "Неподдерживаемый тип файла."
+
+#: image_uploader_widget/templates/image_uploader_widget/parts/preview.html
+msgid "Image preview"
+msgstr "Предпросмотр изображения"
+
+#: image_uploader_widget/templates/image_uploader_widget/parts/preview.html
+msgid "Close"
+msgstr "Закрыть"

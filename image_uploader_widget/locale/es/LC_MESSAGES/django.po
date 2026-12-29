@@ -14,6 +14,11 @@ msgstr ""
 msgid "Item %(name)s in the array did not validate:"
 msgstr "El elemento %(name)s del arreglo no se pudo validar:"
 
+#: image_uploader_widget/postgres/forms.py:14
+#, python-format
+msgid "Ensure this field has no more than %(max)s images."
+msgstr "Número máximo de imágenes permitidas: %(max)s."
+
 #: image_uploader_widget/templates/admin/edit_inline/image_uploader.html:48
 #: image_uploader_widget/templates/postgres/widgets/image_array.html:102
 msgid "Add image"
@@ -48,3 +53,11 @@ msgstr "Ver imagen"
 #: image_uploader_widget/templates/image_uploader_widget/widget/image_uploader_widget.html
 msgid "Unsupported file type."
 msgstr "Tipo de archivo no admitido."
+
+#: image_uploader_widget/templates/image_uploader_widget/parts/preview.html
+msgid "Image preview"
+msgstr "Vista previa de la imagen"
+
+#: image_uploader_widget/templates/image_uploader_widget/parts/preview.html
+msgid "Close"
+msgstr "Cerrar"

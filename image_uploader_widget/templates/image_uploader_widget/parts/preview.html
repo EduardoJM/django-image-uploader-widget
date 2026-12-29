@@ -21,7 +21,13 @@
   </button>
 {% endif %}
 {% if can_preview %}
-  <button type="button" class="iuw-preview-icon {% if required %} iuw-only-preview {% endif %}" aria-label="{% translate 'Preview image' %}">
+  <button
+    type="button"
+    class="iuw-preview-icon {% if required %} iuw-only-preview {% endif %}"
+    aria-label="{% translate 'Preview image' %}"
+    data-modal-label="{% translate 'Image preview' %}"
+    data-close-label="{% translate 'Close' %}"
+  >
     <svg
       aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"

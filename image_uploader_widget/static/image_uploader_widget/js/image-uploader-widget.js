@@ -53,16 +53,6 @@
     root.querySelector('input[type="file"]').click();
   }
 
-  function handlePreviewImage(previewItem) {
-    let image = previewItem.querySelector('img');
-    if (!image) {
-        return;
-    }
-    image = image.cloneNode(true);
-    IUWPreviewModal.createPreviewModal(image);
-    IUWPreviewModal.openPreviewModal();
-  }
-
   // Shows the "unsupported file type" message for a few seconds.
   function showDropError(root) {
     const message = root.querySelector('.iuw-drop-error');
@@ -125,14 +115,14 @@
 
     const previewButton = target.closest('.iuw-preview-icon');
     if (previewButton) {
-      return handlePreviewImage(target.closest('.iuw-image-preview'));
+      return IUWPreviewModal.showPreview(target.closest('.iuw-image-preview'));
     }
 
     const previewItem = target.closest('.iuw-image-preview');
     if (previewItem) {
       const action = root.dataset.imageClick;
       if (action === 'preview') {
-        return handlePreviewImage(previewItem);
+        return IUWPreviewModal.showPreview(previewItem);
       }
       if (action === 'none') {
         return;

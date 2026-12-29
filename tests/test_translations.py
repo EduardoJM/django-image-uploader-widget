@@ -24,3 +24,25 @@ class TranslationTests(SimpleTestCase):
             html = ImageUploaderWidget().render("image", InitialImage())
         self.assertIn('aria-label="Remover imagem"', html)
         self.assertIn('aria-label="Visualizar imagem"', html)
+
+    def test_max_images_is_translated(self):
+        message = ImageListFormField.default_error_messages["max_images"]
+        for lang in ("es", "pt-br", "ru"):
+            with self.subTest(lang=lang), translation.override(lang):
+                text = str(message) % {"max": 3}
+                self.assertIn("3", text)
+                self.assertNotEqual(
+                    text, "Ensure this field has no more than 3 images."
+                )
+
+    def test_modal_labels_are_translated(self):
+        labels = {
+            "es": ("Vista previa de la imagen", "Cerrar"),
+            "pt-br": ("Pré-visualização da imagem", "Fechar"),
+            "ru": ("Предпросмотр изображения", "Закрыть"),
+        }
+        for lang, (preview, close) in labels.items():
+            with self.subTest(lang=lang), translation.override(lang):
+                html = ImageUploaderWidget().render("image", InitialImage())
+                self.assertIn(f'data-modal-label="{preview}"', html)
+                self.assertIn(f'data-close-label="{close}"', html)

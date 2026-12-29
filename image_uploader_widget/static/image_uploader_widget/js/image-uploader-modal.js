@@ -64,7 +64,16 @@ const IUWPreviewModal = {
         }
         IUWPreviewModal.closePreviewModal();
     },
-    createPreviewModal: function (image) {
+    showPreview: function (previewItem) {
+        const image = previewItem.querySelector('img');
+        if (!image) {
+            return;
+        }
+        const button = previewItem.querySelector('.iuw-preview-icon');
+        IUWPreviewModal.createPreviewModal(image.cloneNode(true), button ? button.dataset : {});
+        IUWPreviewModal.openPreviewModal();
+    },
+    createPreviewModal: function (image, labels = {}) {
         // Opening twice quickly must not leave two modals with the same id.
         const existing = document.getElementById('iuw-modal-element');
         if (existing) {
@@ -79,12 +88,13 @@ const IUWPreviewModal = {
         modal.classList.add('iuw-modal', 'hide');
         modal.setAttribute('role', 'dialog');
         modal.setAttribute('aria-modal', 'true');
-        modal.setAttribute('aria-label', 'Image preview');
+        modal.setAttribute('aria-label', labels.modalLabel || 'Image preview');
         modal.addEventListener('click', IUWPreviewModal.onModalClick);
 
         const preview = document.createElement('div');
         preview.classList.add('iuw-modal-image-preview');
-        preview.innerHTML = '<button type="button" class="iuw-modal-close" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" width="100%" height="100%" aria-hidden="true"><path xmlns="http://www.w3.org/2000/svg" d="m289.94 256 95-95A24 24 0 0 0 351 127l-95 95-95-95a24 24 0 0 0-34 34l95 95-95 95a24 24 0 1 0 34 34l95-95 95 95a24 24 0 0 0 34-34z"></path></svg></button>';
+        preview.innerHTML = '<button type="button" class="iuw-modal-close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" width="100%" height="100%" aria-hidden="true"><path xmlns="http://www.w3.org/2000/svg" d="m289.94 256 95-95A24 24 0 0 0 351 127l-95 95-95-95a24 24 0 0 0-34 34l95 95-95 95a24 24 0 1 0 34 34l95-95 95 95a24 24 0 0 0 34-34z"></path></svg></button>';
+        preview.querySelector('.iuw-modal-close').setAttribute('aria-label', labels.closeLabel || 'Close');
         preview.appendChild(image);
         modal.appendChild(preview);
 

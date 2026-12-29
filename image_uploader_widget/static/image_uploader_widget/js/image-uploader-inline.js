@@ -237,16 +237,6 @@
     setPreviewFile(imgTag, file);
   });
 
-  function handlePreviewImage(previewItem) {
-    let image = previewItem.querySelector('img');
-    if (!image) {
-        return;
-    }
-    image = image.cloneNode(true);
-    IUWPreviewModal.createPreviewModal(image);
-    IUWPreviewModal.openPreviewModal();
-  }
-
   function handleRemoveImage(previewItem) {
     const root = previewItem.closest('.iuw-inline-root');
 
@@ -288,7 +278,7 @@
     }
 
     if (target.closest('.iuw-preview-icon')) {
-      return handlePreviewImage(target.closest('.inline-related'));
+      return IUWPreviewModal.showPreview(target.closest('.inline-related'));
     }
 
     const inlineRelated = target.closest('.inline-related');
@@ -300,7 +290,7 @@
       }
       // Read-only images have no file input to open.
       if (action === 'preview' || !fileInput) {
-        return handlePreviewImage(inlineRelated);
+        return IUWPreviewModal.showPreview(inlineRelated);
       }
       fileInput.click();
     }
