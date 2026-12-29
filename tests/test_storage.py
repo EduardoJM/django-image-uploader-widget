@@ -1,3 +1,6 @@
+import json
+from unittest.mock import NonCallableMock
+
 from django.core.files.storage import FileSystemStorage, default_storage
 from django.test import SimpleTestCase
 
@@ -11,6 +14,27 @@ def get_storage():
 
 
 class ImageListFieldStorageTests(SimpleTestCase):
+    def test_loaded_images_are_strings_with_storage_urls(self):
+        field = ImageListField(storage=get_storage)
+        images = field.from_db_value(["album/a b.png"], None, None)
+        self.assertIsInstance(images[0], str)
+        self.assertEqual(images[0].name, "album/a b.png")
+        self.assertEqual(images[0].url, "/custom/album/a%20b.png")
+        self.assertEqual(json.dumps(images), '["album/a b.png"]')
+
+    def test_url_is_resolved_only_when_requested(self):
+        storage = NonCallableMock(spec=FileSystemStorage)
+        field = ImageListField(storage=storage)
+        image = field.from_db_value(["a.png"], None, None)[0]
+        storage.url.assert_not_called()
+        self.assertEqual(image.url, storage.url.return_value)
+        storage.url.assert_called_once_with("a.png")
+
+    def test_empty_values_are_preserved(self):
+        field = ImageListField()
+        self.assertIsNone(field.from_db_value(None, None, None))
+        self.assertEqual(field.from_db_value([], None, None), [])
+
     def test_widget_uses_field_storage(self):
         field = ImageListField(storage=custom_storage)
         widget = field.formfield().widget

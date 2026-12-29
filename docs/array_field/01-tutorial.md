@@ -36,3 +36,15 @@ class TestWithArrayField(models.Model):
 ```
 
 This is really simple and is not needed to create more customizations. The widget and form is automatic created for the custom multiple images widget.
+
+## Reading saved images
+
+After saving or loading a model, each image path is still a string. Use
+`.name` for the stored path and `.url` to ask the field's storage for a URL.
+The URL is resolved when you access it.
+
+```django
+{% for image in album.images %}
+    <img src="{{ image.url }}" alt="">
+{% endfor %}
+```

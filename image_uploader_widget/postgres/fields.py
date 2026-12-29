@@ -14,6 +14,26 @@ from django.db.models.fields.files import FieldFile
 from .forms import ImageListFormField
 
 
+class _ImageName(str):
+    """A stored path that keeps string semantics and resolves URLs on demand."""
+
+    def __new__(cls, name, storage):
+        instance = super().__new__(cls, name)
+        instance.storage = storage
+        return instance
+
+    def __getnewargs__(self):
+        return self.name, self.storage
+
+    @property
+    def name(self):
+        return str(self)
+
+    @property
+    def url(self):
+        return self.storage.url(self.name)
+
+
 class ImageListField(ArrayField):
     def __init__(
         self,
@@ -39,6 +59,14 @@ class ImageListField(ArrayField):
             *args,
             **kwargs,
         )
+
+    def from_db_value(self, value, expression, connection):
+        if value is None:
+            return None
+        return [
+            _ImageName(name, self.storage) if name is not None else None
+            for name in value
+        ]
 
     def deconstruct(self):
         name, path, args, kwargs = super().deconstruct()
@@ -93,7 +121,7 @@ class ImageListField(ArrayField):
         # replacing the whole list: put the list of saved names back. Django
         # 6.0+ saves that attribute, so without this the first path would be
         # stored as an array of characters.
-        names = [file.name for file in value]
+        names = [_ImageName(file.name, self.storage) for file in value]
         setattr(model_instance, self.attname, names)
         return names
 
